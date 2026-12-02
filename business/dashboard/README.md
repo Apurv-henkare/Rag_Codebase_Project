@@ -8,6 +8,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # static site in dist/, can be opened from any web server
 npm run data       # rebuild src/data.json after the data or the models change (runs ../scripts/dashboard_data.py)
+npm run page       # one self-contained page for claude.ai: dist-page/ball-games.html (single-bundle build + inline-page.mjs)
 ```
 
 Charts are hand-built in HTML/SVG (`src/charts.jsx`), so the app needs no chart library. Every chart has a hover/focus tooltip and a Chart/Table switch.
@@ -18,3 +19,29 @@ Colours: praise is blue, complaints are orange, plain amounts are aqua. They wer
 A sidebar lists the sections and shows one at a time (the address keeps it, e.g. `#games`). Sections already opened keep a ring, and the open one gets the red ball.
 Each section has its own bouncing-ball banner (`src/Bouncer.jsx`). It needs no clicks: opening a section from the sidebar drops the ball in, then it loops on its own. The Overview hero is the one place to play with the ball (click or drag to fling it). The red ball is decoration only. The page follows the system light/dark setting, and the hero animation is skipped when reduced motion is on.
 Fonts (Unbounded, Atkinson Hyperlegible Next) load from Google Fonts; without a connection the page falls back to system fonts.
+
+## Ask the data (`src/rag/`)
+
+A question box that answers only from this project's data, shows its sources, and labels each answer
+**Verified**, **Partially verified** or **No evidence**.
+
+```
+npm run rag                     # rebuild src/rag/index.json from ../data (runs ../scripts/rag_index.py)
+node src/rag/selftest.mjs       # golden questions, refusals, checker and label tests (add -v for details)
+```
+
+- **Index** (`scripts/rag_index.py` → `src/rag/index.json`, about 6.3 MB): one text card per store listing, catalogue game,
+  published figure, review theme, game's review themes, group (category, store, year, country), country and per-game
+  country ratings, review languages, search-interest term, other ball game, model result and README section, plus up to
+  32 review quotes per game (balanced by model sentiment). Every number on a card is written into its text, and the script
+  checks that. Blank values are written as "not published". It loads only when the section is opened.
+- **Search** (`search.js`): keyword search (BM25 over title and text), names of games, countries, themes and stores
+  matched in the question, and a lean towards the kind of card a question needs (money → figures, opinions → themes).
+  If no passage covers the question, the answer is No evidence and nothing is written.
+- **Writing**: on the published claude.ai link, Claude writes from the 12 passages found (`prompt.js`, the artifact
+  `sample` capability, on the viewer's own Claude account). Elsewhere, including `npm run dev`, the answer is the matching
+  sentences copied from the passages (`extractive.js`).
+- **Checking** (`verify.js`): every statement must cite passages that contain its numbers, its names and most of its
+  words. Statements that fail are removed and listed under "How this was checked". Verified = all backed and the whole
+  question covered; Partially verified = some backed, but something was removed, only partly backed, or not covered;
+  No evidence = nothing backed, or the data says the thing is not published.

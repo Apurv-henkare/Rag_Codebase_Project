@@ -7,7 +7,9 @@
     "data": "cd .. && .venv/Scripts/python -I scripts/dashboard_data.py",
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "rag": "cd .. && .venv/Scripts/python -I scripts/rag_index.py",
+    "page": "vite build --mode page && node inline-page.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
