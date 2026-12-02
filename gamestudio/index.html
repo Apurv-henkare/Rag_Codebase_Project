@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GameStudio</title>
+  <meta name="description" content="GameStudio makes games in every genre, for players everywhere and the partners who back them.">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1' y='1' width='8' height='8' rx='2' fill='%23eef0f5'/%3E%3Crect x='11' y='1' width='8' height='8' rx='2' fill='%23eef0f5'/%3E%3Crect x='1' y='11' width='8' height='8' rx='2' fill='%23eef0f5'/%3E%3Crect x='11' y='11' width='8' height='8' rx='2' fill='%23f2b33d'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="covers.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"><img src="assets/neon-waves.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async"></div>
+
+  <header class="bar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="2"/><rect x="11" y="1" width="8" height="8" rx="2"/><rect x="1" y="11" width="8" height="8" rx="2"/><rect class="lit" x="11" y="11" width="8" height="8" rx="2"/></svg>
+      <span>GameStudio</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wall-frame">
+        <div class="wall" aria-hidden="true"><div class="wall-track"></div></div>
+      </div>
+
+      <div class="intro">
+        <h1>One studio, every kind of game</h1>
+        <p class="lead">We make games in every genre, for players everywhere and the partners who back them</p>
+
+        <dl class="facts">
+          <div class="fact"><dt>Every genre</dt><dd>Racing, puzzles, sport, strategy and more, all made under one roof</dd></div>
+          <div class="fact"><dt>Built to last</dt><dd>Games that keep growing with their players long after launch</dd></div>
+          <div class="fact"><dt>Players and partners</dt><dd>Great fun for the people who play, and clear plans for the people who back us</dd></div>
+        </dl>
+      </div>
+
+    </section>
+
+    <section class="vision" id="vision" aria-labelledby="vision-title" style="--panels: 5">
+      <div class="stage">
+        <ol class="panels">
+          <li class="panel">
+            <h2 id="vision-title">Games players love, and investors believe in</h2>
+            <p class="panel-text">We build for both sides of every game: the people who play it and the people who back it. Players get games worth their time, and backers get a studio that spends with care. We think the best games come from keeping both in view, from the first sketch to years after launch.</p>
+          </li>
+          <li class="panel">
+            <h3>Players first</h3>
+            <p class="panel-text">Every game starts with the people who will play it. A great game is one people choose to come back to, so that is what we design for: a first minute that pulls you in, and a hundredth hour that still feels fresh.</p>
+          </li>
+          <li class="panel">
+            <h3>Reach every player</h3>
+            <p class="panel-text">We do not tie ourselves to one genre. Racing, puzzles, sport, strategy and more: every kind of player deserves a game made with care, so we go where the players are and make sure everyone finds a game of ours to love.</p>
+          </li>
+          <li class="panel">
+            <h3>Built to keep growing</h3>
+            <p class="panel-text">A game is never finished at launch. We listen to the people playing, keep improving, and let each game grow with its community, so players stay for years and the game keeps paying back the people who believed in it.</p>
+          </li>
+          <li class="panel">
+            <h3>Partners, not just backers</h3>
+            <p class="panel-text">We build with our backers, not only for them. Investors see exactly what their support builds, with honest numbers and no empty promises. Every idea is weighed for what it gives players and what it returns, because the best games need both.</p>
+          </li>
+        </ol>
+
+        <nav class="select" aria-label="Choose where to go">
+          <a class="tile" data-key="1" href="investors.html">
+            <kbd>1</kbd>
+            <span class="tile-text"><span class="tile-name">Investors</span><span class="tile-line">See what a budget can build</span></span>
+            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="tile" data-key="2" href="projects.html">
+            <kbd>2</kbd>
+            <span class="tile-text"><span class="tile-name">Projects</span><span class="tile-line">The games we are making</span></span>
+            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </nav>
+
+        <aside class="side">
+          <div class="cube-wrap" aria-hidden="true">
+            <div class="cube">
+              <div class="face front" data-genre="football"></div>
+              <div class="face right" data-genre="racing"></div>
+              <div class="face back" data-genre="rpg"></div>
+              <div class="face left" data-genre="space"></div>
+              <div class="face top" data-genre="match"></div>
+              <div class="face bottom" data-genre="cards"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>
