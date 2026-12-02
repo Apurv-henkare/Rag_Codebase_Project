@@ -12,3 +12,4 @@ data/model_outputs/review_sentiment.csv.gz
 # dashboard: installed packages and build output (npm install / npm run build)
 dashboard/node_modules/
 dashboard/dist/
+dashboard/dist-page/

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import data from "./data.json";
 import { Hero } from "./Hero.jsx";
 import { Bouncer, BouncePlay } from "./Bouncer.jsx";
@@ -39,8 +39,11 @@ const SECTIONS = [
   ["money", "Money"],
   ["time", "Over time"],
   ["design", "Design choices"],
+  ["ask", "Ask the data"],
   ["method", "How this was made"],
 ];
+// the assistant and its 6 MB search index load only when the section is first opened
+const AskSection = lazy(() => import("./rag/AskSection.jsx"));
 const ALL = "All ball games";
 const CATS = ["Ball platformers", "Rolling ball", "Physics and bouncing", "Rhythm and hybrid", "Marble shooters", "Boulder action", "Not classified"];
 const RAW_CAT = {
@@ -207,6 +210,13 @@ export default function App() {
           {active === "money" && <Money onOpenGame={(gameId) => navigate({ section: "games", gameId })} />}
           {active === "time" && <OverTime />}
           {active === "design" && <Design />}
+          {active === "ask" && (
+            <Section id="ask" title="Ask the data" lead="Type a question and get an answer built only from this project's data. Every answer shows its sources and whether the data backs it.">
+              <Suspense fallback={<p className="muted">Loading the search index…</p>}>
+                <AskSection />
+              </Suspense>
+            </Section>
+          )}
           {active === "method" && <Method />}
           <footer className="foot">
             Built from public store listings and reviews collected on 26 November 2026. Review quotes are short phrases from public reviews, shown in lower case
