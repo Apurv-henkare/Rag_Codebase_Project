@@ -10,6 +10,22 @@ python gamestudio/server/serve.py
 
 Then open http://localhost:8000. Only this computer can reach it (use `--host` and `--port` to change that). Python 3.10 or newer, with no packages to install.
 
+If it says the port is already in use, GameStudio is probably running in another window: stop it there with Ctrl+C, or use `--port 9000`.
+
+## The product dashboard
+
+The correct product team password opens the ball-game dashboard from `business/dashboard`, under a slim GameStudio bar with Sign out. The server sends its files only to product sessions, at `/workspace/dashboard/`. Developers and anyone not signed in are sent away.
+
+Build it once, and again whenever the dashboard changes:
+
+```
+cd business/dashboard
+npm install
+npm run build
+```
+
+Until it is built, the Product space says how to build it. Every project's product team sees this same dashboard for now. The Developer space is still a placeholder.
+
 ## Projects and passwords
 
 Each project has three passwords:

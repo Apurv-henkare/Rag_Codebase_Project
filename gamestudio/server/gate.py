@@ -15,6 +15,7 @@ import json
 import os
 import re
 import secrets
+import socket
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -42,6 +43,9 @@ TYPES = {
     ".png": "image/png",
     ".jpg": "image/jpeg",
     ".svg": "image/svg+xml",
+    ".ico": "image/x-icon",
+    ".json": "application/json",
+    ".woff2": "font/woff2",
 }
 MESSAGES = {
     "wrong": "That password didn’t work",
@@ -50,7 +54,7 @@ MESSAGES = {
 PAGE_POLICY = (
     "default-src 'none'; style-src 'self' https://fonts.googleapis.com; "
     "font-src https://fonts.gstatic.com; img-src 'self' data:; "
-    "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+    "frame-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 )
 
 
@@ -244,9 +248,27 @@ class Limiter:
 
 # ---------- the website ----------
 
+def safe_file(root, parts):
+    """The file at root/parts, or None if any part could step outside root or it is not a file we serve."""
+    for part in parts:
+        if part in ("", ".", "..") or part.startswith(".") or any(c in part for c in "\\:\x00"):
+            return None
+    root = Path(root).resolve()
+    try:
+        file = root.joinpath(*parts).resolve(strict=True)
+    except OSError:
+        return None
+    if root not in file.parents or not file.is_file() or file.suffix.lower() not in TYPES:
+        return None
+    return file
+
+
 class App:
-    def __init__(self, site, store, now=time.time, log=False):
+    """site: the landing page folder. dashboard: the built product dashboard (a folder with index.html), or None."""
+
+    def __init__(self, site, store, now=time.time, log=False, dashboard=None):
         self.site = Path(site).resolve()
+        self.dashboard = Path(dashboard) if dashboard else None
         self.store = store
         self.sessions = Sessions(now=now)
         self.limiter = Limiter(now=now)
@@ -272,6 +294,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.step_two(message)
         if parts.path == "/workspace":
             return self.workspace()
+        if parts.path == "/workspace/dashboard":
+            return self.redirect("/workspace/dashboard/")
+        if parts.path.startswith("/workspace/dashboard/"):
+            return self.dashboard_file(parts.path[len("/workspace/dashboard/"):])
         return self.static(parts.path)
 
     def do_POST(self):
@@ -335,7 +361,31 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect("/projects.html")
         if not session["role"]:
             return self.redirect("/projects/role")
-        self.page(pages.workspace(self.app.store.get(session["project"])["name"], session["role"]))
+        name = self.app.store.get(session["project"])["name"]
+        if session["role"] == "product" and self.dashboard_built():
+            return self.page(pages.product_dashboard(name))
+        self.page(pages.workspace(name, session["role"], dashboard_missing=session["role"] == "product"))
+
+    def dashboard_built(self):
+        return self.app.dashboard is not None and (self.app.dashboard / "index.html").is_file()
+
+    def dashboard_file(self, rel):
+        """The product dashboard's files, for product sessions only."""
+        _, session = self.current()
+        if not session:
+            return self.redirect("/projects.html")
+        if not session["role"]:
+            return self.redirect("/projects/role")
+        if session["role"] != "product":
+            return self.redirect("/workspace")
+        try:
+            rel = unquote(rel, errors="strict")
+        except UnicodeDecodeError:
+            return self.not_found()
+        file = safe_file(self.app.dashboard, rel.split("/") if rel else ["index.html"]) if self.dashboard_built() else None
+        if not file:
+            return self.not_found()
+        self.send_file(file, cache="no-store", frames="SAMEORIGIN")
 
     def sign_out(self, _password):
         token, _ = self.current()
@@ -350,23 +400,19 @@ class Handler(BaseHTTPRequestHandler):
         if rel == "/":
             rel = "/index.html"
         parts = rel.split("/")[1:]
-        if not parts or parts[0] not in PUBLIC:
+        file = safe_file(self.app.site, parts) if parts and parts[0] in PUBLIC else None
+        if not file:
             return self.not_found()
-        for part in parts:
-            if part in ("", ".", "..") or part.startswith(".") or any(c in part for c in "\\:\x00"):
-                return self.not_found()
-        try:
-            file = self.app.site.joinpath(*parts).resolve(strict=True)
-        except OSError:
-            return self.not_found()
-        kind = TYPES.get(file.suffix.lower())
-        if self.app.site not in file.parents or not file.is_file() or not kind:
-            return self.not_found()
+        self.send_file(file, cache="no-cache")
+
+    def send_file(self, file, cache, frames="DENY"):
         body = file.read_bytes()
         self.send_response(200)
-        self.send_header("Content-Type", kind)
-        self.send_header("Cache-Control", "no-cache")
-        self.finish_headers(body)
+        self.send_header("Content-Type", TYPES[file.suffix.lower()])
+        self.send_header("Cache-Control", cache)
+        if frames == "SAMEORIGIN":
+            self.send_header("Content-Security-Policy", "frame-ancestors 'self'")
+        self.finish_headers(body, frames)
 
     # ----- helpers -----
     def current(self):
@@ -423,15 +469,27 @@ class Handler(BaseHTTPRequestHandler):
     def not_found(self):
         self.page(pages.not_found(), status=404)
 
-    def finish_headers(self, body):
+    def finish_headers(self, body, frames="DENY"):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("X-Frame-Options", frames)
         self.send_header("Referrer-Policy", "same-origin")
         self.end_headers()
         self.wfile.write(body)
 
 
+class Server(ThreadingHTTPServer):
+    # On Windows, address reuse lets a second server share a busy port without any error, and
+    # requests then reach whichever one Windows picks. Ask for the port exclusively instead.
+    allow_reuse_address = os.name != "nt"
+
+    def server_bind(self):
+        if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def make_server(app, host="127.0.0.1", port=8000):
+    """Raises OSError if the port is already in use."""
     handler = type("SiteHandler", (Handler,), {"app": app})
-    return ThreadingHTTPServer((host, port), handler)
+    return Server((host, port), handler)
