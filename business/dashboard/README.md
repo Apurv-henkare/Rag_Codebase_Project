@@ -40,8 +40,60 @@ node src/rag/selftest.mjs       # golden questions, refusals, checker and label 
   If no passage covers the question, the answer is No evidence and nothing is written.
 - **Writing**: on the published claude.ai link, Claude writes from the 12 passages found (`prompt.js`, the artifact
   `sample` capability, on the viewer's own Claude account). Elsewhere, including `npm run dev`, the answer is the matching
-  sentences copied from the passages (`extractive.js`).
+  sentences copied from the passages (`extractive.js`). In the GameStudio Product space, the Gemini agent writes it
+  (below).
 - **Checking** (`verify.js`): every statement must cite passages that contain its numbers, its names and most of its
   words. Statements that fail are removed and listed under "How this was checked". Verified = all backed and the whole
   question covered; Partially verified = some backed, but something was removed, only partly backed, or not covered;
   No evidence = nothing backed, or the data says the thing is not published.
+
+### Evals (`src/rag/eval/`)
+
+```
+npm run eval                    # ranking scores and refusals for 124 questions, compared with the last saved run
+npm run eval -- --save          # save this run to src/rag/eval/history.json (do this when a change is kept)
+npm run eval -- --check         # exit 1 if a headline score dropped by more than 2 points
+npm run eval -- -v              # every question, where its answer card landed, and its label
+npm run eval -- --agent         # also run the Gemini agent on every question, side by side with search-only
+npm run eval -- --agent --max 20   # the agent on 20 questions spread over the groups (cheaper)
+npm run eval:test               # tests for the scores and the question set
+```
+
+- **Questions** (`questions.mjs`): 104 answerable questions in 10 groups (game opinions, general opinions, group themes,
+  money, game facts, places, trends, method, design, follow-ups) and 20 the data cannot answer. Each answerable question
+  lists the cards that answer it (grade 2) or help (grade 1). They are picked by card kind and exact title or id, never
+  from what the search returns, and a test checks that every one exists.
+- **Tune and holdout**: each group alternates between the two halves. Look at the tune half while changing the search,
+  and only check the holdout half at the end, so the thresholds are not fitted to every question.
+- **Scores**: Hit@1, Hit@3 and Hit@12 (is an answering card first, in the top 3, in the 12 passages used); MRR (1 / its
+  place); nDCG@12 (the whole top 12, graded); Recall@12 (share of the expected cards found); the evidence gate pass rate;
+  the share answered, answered from an answering card, and Verified; and the share of out-of-scope questions correctly
+  refused.
+- Every run lists the misses: answer cards outside the top 12 or below 3rd, answerable questions refused (and whether
+  the evidence gate or the answer writer refused them), and out-of-scope questions that were answered.
+- Search-only and agent runs are saved and compared separately. `--agent` sends each question's passages to Google and
+  costs a few model calls per question; a run with any failed question is not saved.
+
+### Agent (`src/rag/agent/`)
+
+In the GameStudio Product space, a Gemini agent answers in steps. The GameStudio server starts `agent/cli.mjs` with Node
+for each question; the browser only sends the question and gets the checked answer back.
+
+- **Steps** (`agent.js`): the question itself is searched first (12 passages, as in search-only mode), and Gemini gets
+  those passages with the question. It can then call `search_data` (8 more passages, in other words), `rank_games`
+  (`table.js`: ranks store listings by ratings, stars, rating score, installs, estimated revenue, price or release year,
+  read from each listing's card) and `answer`. If the first search found too little and Gemini answers without searching
+  itself, the answer is sent back once. At most 5 searches or rankings and 6 model calls per question.
+- **Checking**: every passage a tool returns gets an id (S1, S2…), and the final answer goes through `verify.js` like any
+  other, so the label comes from the data, not from the model. With nothing found, the answer is No evidence.
+- **Key**: `GEMINI_API_KEY` in the environment, the `.env` file at the repo root (the one `config.py` reads) or
+  `business/.env`; all are git-ignored. Model
+  `gemini-3.1-flash-lite` unless `GEMINI_MODEL` says otherwise. Without a key, Ask stays search-only.
+
+```
+npm run agent:test              # the agent loop (with a scripted model), the table and the Gemini client
+```
+
+First full run (2026-12-04, `gemini-3.1-flash-lite`, all 124 questions), against search-only: answered 76.0% -> 95.2%,
+answered from an answering card 65.4% -> 90.4%, Verified 65.4% -> 69.2%, out-of-scope refused 90% -> 100%. About 1.5
+model calls, 6,600 tokens in and 1.3 s per question.

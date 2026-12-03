@@ -8,7 +8,7 @@
 .ask-main { min-width: 0; display: grid; gap: 14px; }
 .ask-mode { display: flex; align-items: baseline; gap: 8px; font-size: 0.86rem; color: var(--ink-2); max-width: 70ch; }
 .ask-mode-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--none); transform: translateY(-1px); }
-.ask-mode-dot.claude { background: var(--ok); }
+.ask-mode-dot.claude, .ask-mode-dot.agent { background: var(--ok); }
 .ask-mode-dot.search { background: var(--warn); }
 .ask-empty { background: var(--surface); border: 1px dashed var(--axis); border-radius: 16px; padding: 18px 20px; }
 .ask-empty p { margin: 0 0 12px; max-width: 64ch; }
@@ -45,6 +45,7 @@
 .verdict-icon { flex: none; }
 .answer-note { margin: 8px 0 10px; font-size: 0.86rem; color: var(--ink-2); }
 .answer-warn { margin: 0 0 10px; font-size: 0.86rem; padding: 6px 10px; border-radius: 8px; background: var(--wash); }
+.answer-steps { margin: 0 0 10px; font-size: 0.8rem; }
 
 .claims { display: grid; gap: 8px; }
 .claim { margin: 0; line-height: 1.55; }

@@ -10,11 +10,13 @@ import argparse
 import sys
 from pathlib import Path
 
+import agent
 import gate
 import manage
 
 SITE = Path(__file__).resolve().parents[1]
-DASHBOARD = SITE.parent / "business" / "dashboard" / "dist"  # built with npm run build in business/dashboard
+REPO = SITE.parent
+DASHBOARD = REPO / "business" / "dashboard" / "dist"  # built with npm run build in business/dashboard
 
 
 def main():
@@ -25,7 +27,8 @@ def main():
 
     store = gate.Store(manage.DATA)
     try:
-        server = gate.make_server(gate.App(SITE, store, log=True, dashboard=DASHBOARD), args.host, args.port)
+        ask = agent.Agent.for_repo(REPO)
+        server = gate.make_server(gate.App(SITE, store, log=True, dashboard=DASHBOARD, agent=ask), args.host, args.port)
     except OSError:
         print(f"Port {args.port} is already in use. GameStudio may already be running in another window:")
         print("stop it there with Ctrl+C, or start this one on another port, e.g. --port 9000")
@@ -36,6 +39,13 @@ def main():
         print("Other computers can reach it. Put it behind HTTPS before real passwords are used.")
     if not (DASHBOARD / "index.html").is_file():
         print("The product dashboard isn't built yet. In business/dashboard run: npm install, then npm run build")
+    status = ask.status()
+    if status["agent"]:
+        print(f"Ask the data: the Gemini agent answers questions ({status['model']})")
+    elif ask.command is None:
+        print("Ask the data: search-only. Install Node.js to turn on the Gemini agent")
+    else:
+        print("Ask the data: search-only. Add GEMINI_API_KEY to the .env file at the repo root to turn on the Gemini agent")
     if not store.names():
         print('No projects yet. Add one with: python gamestudio/server/manage.py add "Project 1"')
     print("Press Ctrl+C to stop.")

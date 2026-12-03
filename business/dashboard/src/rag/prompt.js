@@ -1,6 +1,9 @@
 // The one prompt sent to Claude on the published link. Claude sees only this text.
 
-const RULES = `You answer questions about a research dataset on ball video games (Nokia Bounce and similar: platformers, rolling-ball, brick breakers, marble shooters, rhythm games). The data covers store listings, player reviews, review themes found by a model, App Store ratings by country, Google Play review languages, Google search interest, published sales figures and notes on how the data was made.
+/** What the data is: shared with the agent's instructions (agent/agent.js). */
+export const ABOUT = `You answer questions about a research dataset on ball video games (Nokia Bounce and similar: platformers, rolling-ball, brick breakers, marble shooters, rhythm games). The data covers store listings, player reviews, review themes found by a model, App Store ratings by country, Google Play review languages, Google search interest, published sales figures and notes on how the data was made.`;
+
+const RULES = `${ABOUT}
 
 Rules:
 1. Use ONLY the numbered passages below. Do not use anything you know from elsewhere, even if you are sure it is true.
