@@ -32,7 +32,7 @@ TEAMS = {
 }
 
 
-def _shell(title, main, bar_extra=""):
+def _shell(title, main, bar_extra="", page_class="gate-page", bar_class="bar"):
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,10 +48,10 @@ def _shell(title, main, bar_extra=""):
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/gate.css">
 </head>
-<body class="gate-page">
+<body class="{page_class}">
   <div class="backdrop" aria-hidden="true"><img src="/assets/neon-waves.webp" alt="" width="1672" height="941"></div>
 
-  <header class="bar">
+  <header class="{bar_class}">
     <div class="brand">{MARK}<span>GameStudio</span></div>{bar_extra}
   </header>
 
@@ -105,23 +105,39 @@ def step_two(project, message=None):
   </main>""")
 
 
-def workspace(project, role):
-    team = TEAMS[role]
-    name = escape(project)
-    bar = f"""
+def _who(label):
+    return f"""
     <div class="ws-who">
-      <span>{name} · {team["title"].split()[0]}</span>
+      <span>{label}</span>
       <form method="post" action="/signout"><button class="ws-out" type="submit">Sign out</button></form>
     </div>"""
+
+
+def workspace(project, role, dashboard_missing=False):
+    team = TEAMS[role]
+    name = escape(project)
+    bar = _who(f'{name} · {team["title"].split()[0]}')
+    soon = escape(team["soon"].format(project=project))
+    if dashboard_missing:
+        soon = ("The product dashboard isn’t built yet. In <code>business/dashboard</code>, run "
+                "<code>npm install</code> once, then <code>npm run build</code>, and reload this page.")
     return _shell(f'{team["title"]} · {project}', f"""  <main class="ws ws-{role}">
     <p class="gate-step">{name}</p>
     <h1>{team["title"]}</h1>
     <p class="ws-lead">This is the private space for the {name} {team["who"]}. Only people with the {name} {role} password can open it.</p>
     <section class="ws-empty" aria-labelledby="ws-soon">
       <h2 id="ws-soon">Your team’s tools go here</h2>
-      <p>{escape(team["soon"].format(project=project))}</p>
+      <p>{soon}</p>
     </section>
   </main>""", bar)
+
+
+def product_dashboard(project):
+    """The product team's space: the ball-game dashboard, under a slim GameStudio bar."""
+    name = escape(project)
+    return _shell(f"Product space · {project}", f"""  <main class="dash">
+    <iframe class="dash-frame" src="/workspace/dashboard/" title="{name} product dashboard"></iframe>
+  </main>""", _who(f"{name} · Product space"), page_class="gate-page dash-page", bar_class="bar dash-bar")
 
 
 def not_found():

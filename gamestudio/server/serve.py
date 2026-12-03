@@ -7,12 +7,14 @@ Projects and passwords are managed with manage.py.
 """
 
 import argparse
+import sys
 from pathlib import Path
 
 import gate
 import manage
 
 SITE = Path(__file__).resolve().parents[1]
+DASHBOARD = SITE.parent / "business" / "dashboard" / "dist"  # built with npm run build in business/dashboard
 
 
 def main():
@@ -22,11 +24,18 @@ def main():
     args = parser.parse_args()
 
     store = gate.Store(manage.DATA)
-    server = gate.make_server(gate.App(SITE, store, log=True), args.host, args.port)
+    try:
+        server = gate.make_server(gate.App(SITE, store, log=True, dashboard=DASHBOARD), args.host, args.port)
+    except OSError:
+        print(f"Port {args.port} is already in use. GameStudio may already be running in another window:")
+        print("stop it there with Ctrl+C, or start this one on another port, e.g. --port 9000")
+        return 1
     shown = "localhost" if args.host == "127.0.0.1" else args.host
     print(f"GameStudio is running at http://{shown}:{server.server_address[1]}")
     if args.host != "127.0.0.1":
         print("Other computers can reach it. Put it behind HTTPS before real passwords are used.")
+    if not (DASHBOARD / "index.html").is_file():
+        print("The product dashboard isn't built yet. In business/dashboard run: npm install, then npm run build")
     if not store.names():
         print('No projects yet. Add one with: python gamestudio/server/manage.py add "Project 1"')
     print("Press Ctrl+C to stop.")
@@ -39,4 +48,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

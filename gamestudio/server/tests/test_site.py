@@ -18,7 +18,11 @@ class Site(unittest.TestCase):
         for p in (P1, P2, ODD):
             cls.store.add(*p)
         cls.clock = Clock()
-        cls.app = gate.App(SITE, cls.store, now=cls.clock)
+        cls.dash = Path(cls.dir.name) / "dashboard"
+        (cls.dash / "assets").mkdir(parents=True)
+        (cls.dash / "index.html").write_text("<!doctype html><title>Ball games dashboard</title><div id=root></div>", "utf-8")
+        (cls.dash / "assets" / "app.js").write_text("console.log('dashboard')", "utf-8")
+        cls.app = gate.App(SITE, cls.store, now=cls.clock, dashboard=cls.dash)
         cls.server = gate.make_server(cls.app, "127.0.0.1", 0)
         cls.port = cls.server.server_address[1]
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
@@ -217,6 +221,72 @@ class Site(unittest.TestCase):
         self.assertEqual(self.req("GET", "/workspace/project-2")[0], 404)
         self.assertEqual(self.req("POST", "/index.html", "")[0], 404)
 
+    # ---------- the product dashboard ----------
+    def test_the_product_space_opens_the_dashboard(self):
+        token = self.sign_in("p1-shared-pw", "p1-product")
+        status, h, body = self.req("GET", "/workspace", cookie=token)
+        self.assertEqual(status, 200)
+        self.assertIn('<iframe class="dash-frame" src="/workspace/dashboard/"', body)
+        self.assertIn("Project 1 · Product space", body)
+        self.assertIn('action="/signout"', body)
+        self.assertIn("frame-src 'self'", h["content-security-policy"])
+        status, h, body = self.req("GET", "/workspace/dashboard/", cookie=token)
+        self.assertEqual(status, 200)
+        self.assertIn("Ball games dashboard", body)
+        self.assertEqual(h["x-frame-options"], "SAMEORIGIN")
+        self.assertEqual(h["cache-control"], "no-store")
+        status, h, body = self.req("GET", "/workspace/dashboard/assets/app.js", cookie=token)
+        self.assertEqual(status, 200)
+        self.assertIn("javascript", h["content-type"])
+        self.assertEqual(self.req("GET", "/workspace/dashboard", cookie=token)[1]["location"], "/workspace/dashboard/")
+
+    def test_only_product_sessions_get_the_dashboard(self):
+        developer = self.sign_in("p1-shared-pw", "p1-developer")
+        half = self.sign_in("p2-shared-pw")
+        for path in ["/workspace/dashboard/", "/workspace/dashboard/assets/app.js"]:
+            for cookie, where in [(None, "/projects.html"), ("forged-token", "/projects.html"),
+                                  (half, "/projects/role"), (developer, "/workspace")]:
+                status, h, body = self.req("GET", path, cookie=cookie)
+                self.assertEqual((status, h.get("location")), (303, where), (path, where))
+                self.assertNotIn("dashboard", body)
+        _, _, body = self.req("GET", "/workspace", cookie=developer)
+        self.assertNotIn("iframe", body)
+
+    def test_the_dashboard_serves_nothing_outside_its_folder(self):
+        token = self.sign_in("p1-shared-pw", "p1-product")
+        for path in ["/workspace/dashboard/../../server/gate.py", "/workspace/dashboard/%2e%2e/projects.json",
+                     "/workspace/dashboard/assets/..%2f..%2fprojects.json", "/workspace/dashboard/%5c..%5cprojects.json",
+                     "/workspace/dashboard/.hidden", "/workspace/dashboard/assets/", "/workspace/dashboard/missing.js",
+                     "/workspace/dashboard/C:%5cWindows%5cwin.ini"]:
+            status, _, body = self.req("GET", path, cookie=token)
+            self.assertEqual(status, 404, path)
+            self.assertNotIn("pbkdf2", body, path)
+
+    def test_without_a_built_dashboard_the_product_space_says_how_to_build_it(self):
+        self.app.dashboard = Path(self.dir.name) / "not-built"
+        try:
+            token = self.sign_in("p1-shared-pw", "p1-product")
+            status, _, body = self.req("GET", "/workspace", cookie=token)
+            self.assertEqual(status, 200)
+            self.assertIn("Product space", body)
+            self.assertIn("npm run build", body)
+            self.assertNotIn("iframe", body)
+            self.assertEqual(self.req("GET", "/workspace/dashboard/", cookie=token)[0], 404)
+        finally:
+            self.app.dashboard = self.dash
+
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PortInUse(unittest.TestCase):
+    def test_a_second_server_on_a_busy_port_fails_instead_of_sharing_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            app = gate.App(SITE, gate.Store(Path(d) / "projects.json"))
+            first = gate.make_server(app, "127.0.0.1", 0)
+            try:
+                with self.assertRaises(OSError):
+                    gate.make_server(app, "127.0.0.1", first.server_address[1]).server_close()
+            finally:
+                first.server_close()

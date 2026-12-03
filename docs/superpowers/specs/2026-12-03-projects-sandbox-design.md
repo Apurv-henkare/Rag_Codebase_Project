@@ -34,3 +34,10 @@ So each project has three passwords: shared, developer, product. A team password
 ## Not in scope
 
 The Investors page, real workspace tools, accounts for individual people, HTTPS (needed before this runs anywhere but on one computer).
+
+## Revision 2 (2026-12-03, user request)
+
+- The correct product team password now opens the ball-game dashboard from `business/dashboard` (its `npm run build` output in `dist/`, which git ignores). It fills the page in a frame under a slim GameStudio bar that shows "Project · Product space" and Sign out.
+- The server serves the dashboard's files at `/workspace/dashboard/`, only to sessions signed in as a product team. Everyone else is redirected (step 1, step 2, or the Developer space). Only files inside the build folder are served.
+- Every project's product team sees this same dashboard for now, because it is the only one. Nothing in `business/` is changed; only its build output is used.
+- The server now claims its port exclusively on Windows. A second start on a busy port says so, instead of silently sharing the port with an older copy.
