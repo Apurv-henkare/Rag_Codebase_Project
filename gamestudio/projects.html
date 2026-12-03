@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects · GameStudio</title>
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1' y='1' width='8' height='8' rx='2' fill='%23eef0f5'/%3E%3Crect x='11' y='1' width='8' height='8' rx='2' fill='%23eef0f5'/%3E%3Crect x='1' y='11' width='8' height='8' rx='2' fill='%23eef0f5'/%3E%3Crect x='11' y='11' width='8' height='8' rx='2' fill='%23f2b33d'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="gate.css">
+</head>
+<body class="gate-page">
+  <!-- Shown only when the landing page is opened as a file. The server answers /projects.html with the real sign-in. -->
+  <div class="backdrop" aria-hidden="true"><img src="assets/neon-waves.webp" alt="" width="1672" height="941"></div>
+
+  <header class="bar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="2"/><rect x="11" y="1" width="8" height="8" rx="2"/><rect x="1" y="11" width="8" height="8" rx="2"/><rect class="lit" x="11" y="11" width="8" height="8" rx="2"/></svg>
+      <span>GameStudio</span>
+    </div>
+  </header>
+
+  <main class="gate">
+    <div class="gate-card">
+      <p class="gate-step">Projects</p>
+      <h1>Team sign-in needs the GameStudio server</h1>
+      <p class="gate-lead">Each project’s team space is behind a two-step sign-in, and the server checks the passwords, not this page. Start it from the project folder:</p>
+      <pre class="gate-cmd"><code>python gamestudio/server/serve.py</code></pre>
+      <p class="gate-lead">Then open <a class="gate-link" href="http://localhost:8000/projects.html">localhost:8000/projects.html</a></p>
+      <a class="gate-alt" href="index.html">Back to GameStudio</a>
+    </div>
+  </main>
+</body>
+</html>

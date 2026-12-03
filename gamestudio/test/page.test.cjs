@@ -118,3 +118,12 @@ test("the neon waves picture sits behind the whole page", () => {
   assert.match(html, /<div class="backdrop" aria-hidden="true"><img src="assets\/neon-waves\.webp" alt="" width="1672" height="941"[^>]*><\/div>/);
   assert.ok(fs.existsSync(path.join(__dirname, "..", "assets", "neon-waves.webp")), "image file is in gamestudio/assets");
 });
+
+test("projects.html, opened without the server, explains how to start it and asks for no password", () => {
+  const page = fs.readFileSync(path.join(__dirname, "..", "projects.html"), "utf8");
+  assert.match(page, /<title>Projects · GameStudio<\/title>/);
+  assert.match(page, /python gamestudio\/server\/serve\.py/);
+  assert.match(page, /href="http:\/\/localhost:8000\/projects\.html"/);
+  assert.match(page, /href="index\.html"/);
+  assert.doesNotMatch(page, /<form|<input|password"/);
+});

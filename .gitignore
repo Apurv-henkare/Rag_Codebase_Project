@@ -21,3 +21,6 @@ AIP_rag_reference/
 .idea/
 Thumbs.db
 desktop.ini
+
+# GameStudio project passwords (hashed, but never committed)
+gamestudio/server/data/
