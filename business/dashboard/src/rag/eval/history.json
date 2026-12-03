@@ -1,0 +1,50 @@
+[
+  {
+    "date": "2026-12-03T20:37:20.365Z",
+    "commit": "2558d5a",
+    "index": "2026-11-28",
+    "questions": 124,
+    "all": {
+      "n": 104,
+      "hit1": 0.702,
+      "hit3": 0.894,
+      "hit12": 0.942,
+      "mrr": 0.801,
+      "ndcg": 0.809,
+      "recall": 0.854,
+      "gate": 0.885,
+      "answered": 0.76,
+      "verified": 0.654,
+      "outOfScope": 20,
+      "refused": 0.9
+    },
+    "tune": {
+      "n": 52,
+      "hit1": 0.673,
+      "hit3": 0.904,
+      "hit12": 0.962,
+      "mrr": 0.788,
+      "ndcg": 0.8,
+      "recall": 0.869,
+      "gate": 0.846,
+      "answered": 0.712,
+      "verified": 0.635,
+      "outOfScope": 10,
+      "refused": 0.9
+    },
+    "holdout": {
+      "n": 52,
+      "hit1": 0.731,
+      "hit3": 0.885,
+      "hit12": 0.923,
+      "mrr": 0.814,
+      "ndcg": 0.819,
+      "recall": 0.838,
+      "gate": 0.923,
+      "answered": 0.808,
+      "verified": 0.673,
+      "outOfScope": 10,
+      "refused": 0.9
+    }
+  }
+]

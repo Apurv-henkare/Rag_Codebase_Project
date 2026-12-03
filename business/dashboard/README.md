@@ -45,3 +45,25 @@ node src/rag/selftest.mjs       # golden questions, refusals, checker and label 
   words. Statements that fail are removed and listed under "How this was checked". Verified = all backed and the whole
   question covered; Partially verified = some backed, but something was removed, only partly backed, or not covered;
   No evidence = nothing backed, or the data says the thing is not published.
+
+### Evals (`src/rag/eval/`)
+
+```
+npm run eval                    # ranking scores and refusals for 124 questions, compared with the last saved run
+npm run eval -- --save          # save this run to src/rag/eval/history.json (do this when a change is kept)
+npm run eval -- --check         # exit 1 if a headline score dropped by more than 2 points
+npm run eval -- -v              # every question, where its answer card landed, and its label
+npm run eval:test               # tests for the scores and the question set
+```
+
+- **Questions** (`questions.mjs`): 104 answerable questions in 10 groups (game opinions, general opinions, group themes,
+  money, game facts, places, trends, method, design, follow-ups) and 20 the data cannot answer. Each answerable question
+  lists the cards that answer it (grade 2) or help (grade 1). They are picked by card kind and exact title or id, never
+  from what the search returns, and a test checks that every one exists.
+- **Tune and holdout**: each group alternates between the two halves. Look at the tune half while changing the search,
+  and only check the holdout half at the end, so the thresholds are not fitted to every question.
+- **Scores**: Hit@1, Hit@3 and Hit@12 (is an answering card first, in the top 3, in the 12 passages used); MRR (1 / its
+  place); nDCG@12 (the whole top 12, graded); Recall@12 (share of the expected cards found); the evidence gate pass rate;
+  the share answered and Verified in search-only mode; and the share of out-of-scope questions correctly refused.
+- Every run lists the misses: answer cards outside the top 12 or below 3rd, answerable questions refused (and whether
+  the evidence gate or the answer writer refused them), and out-of-scope questions that were answered.
