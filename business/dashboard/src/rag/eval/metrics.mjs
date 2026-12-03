@@ -44,3 +44,13 @@ export function summarize(rows) {
   }
   return out;
 }
+
+/**
+ * End to end: 1 if an answer was shown and one of its kept statements cites a card of the top grade.
+ * result: verifyAnswer() output; ranked: card ids in source order (S1 = ranked[0]).
+ */
+export function answeredFrom(result, ranked, rel) {
+  if (!result || result.label === "none") return 0;
+  const top = best(rel);
+  return result.claims.some((c) => c.sources.some((s) => rel[ranked[Number(String(s).slice(1)) - 1]] === top)) ? 1 : 0;
+}

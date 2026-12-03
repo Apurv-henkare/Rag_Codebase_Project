@@ -41,6 +41,63 @@ What it shows:
 - **Weakest groups:** design (models of features vs ratings), group themes and method.
 - **Wrongly answered:** two out-of-scope questions ("next year's earnings", "PlayStation 5 price").
 
-## Agent (next, option A chosen by the user)
+## Agent (built 2026-12-04, option A chosen by the user)
 
-The GameStudio server runs an agent with Gemini, using the repo's existing `GEMINI_API_KEY`, for product teams in the GameStudio Product space. It searches with the same index. It can rephrase and search again, split compound questions, and use a table tool for "which/most/top" questions. The same checker labels every answer. It is judged by the same eval set, extended to score answers, against this baseline. Without a key, the dashboard stays in search-only mode.
+The user chose option A: Gemini, run by the GameStudio server, for product teams in the Product space, using the repo's `GEMINI_API_KEY`. Each question's passages are sent to Google. Without a key, Ask stays search-only.
+
+### How it is built
+
+- **Where it runs.** The GameStudio server (Python) starts `business/dashboard/src/rag/agent/cli.mjs` with Node, once per question (my call).
+  - Why: the agent reuses the page's own search, index and checker, so nothing is ported to Python and the two cannot drift apart.
+  - Cost: about 1 s per question to load the index, small next to Gemini's latency.
+  - The rejected option was to run the loop in the browser behind a Gemini proxy. That would have put a general Gemini relay on the server.
+- **What the browser sends.** Only the question, the last two turns and the names carried over for follow-ups.
+  - The server returns the checked answer, the card ids in source order, and the steps taken.
+  - The page shows its own copies of the cards.
+- **Tools.**
+  - `search_data`: the existing search, returning up to 8 passages.
+  - `rank_games`: a table of the 1,702 store listings, read from their cards' templated text, for "which/most/top N" questions. Its rows are cards, so the checker verifies them like any passage.
+  - `answer`: the same {answerable, claims, gaps, followups} format the checker already takes.
+- **The first search.** It runs before Gemini's first step, on the question itself (12 passages, like search-only). Gemini gets those passages with the question, so the agent never starts with less than search-only mode.
+- **The push-back.** If that first search found too little and Gemini answers without searching itself, the answer is sent back once with "search again first".
+- **The data's own words.** The instructions list them, such as "Average rating and popularity by <feature>" and "Ball games in <country> (App Store)".
+- **Why both of the last three.** They were added after the first real run. There, Gemini searched once in its own words and gave up when those missed ("most popular in India", "do ads lower ratings").
+- **Limits.** At most 5 tool calls and 6 model calls per question. The last call may only answer.
+- **Labels.** The labels still come from `verify.js`. An answer with nothing found behind it is No evidence, whatever the model says.
+- **Follow-ups.** They carry over the question's names plus the games the answer cited. So "it", after "which game has the most ratings?", is that game.
+- **Model.** `gemini-3.1-flash-lite`, the same as `config.py`, unless `GEMINI_MODEL` is set. Requests are called with temperature 0 and forced tool calls. The model's own turns are sent back unchanged, because Gemini needs its thought signatures.
+- **Server protections.**
+  - `/workspace/ask` is for product sessions only, same origin, JSON only, 16 KB at most.
+  - Each session can ask 30 questions per 10 minutes.
+  - Two questions run at a time, with 90 s each.
+  - Errors come back as codes, and the page explains them and falls back to search-only.
+  - The key is read only by the Node program and never reaches the browser.
+
+### Results
+
+Tests:
+- agent loop, table, Gemini client and command: 33 Node tests, with a scripted model over the real index and checker;
+- Ask route and runner: 14 Python tests;
+- the existing suites still pass.
+
+Browser walkthrough in the Product space, with a scripted model in place of Gemini:
+- answers labelled and cited;
+- the table answers "most ratings";
+- a follow-up answers about the right game;
+- out of scope gets No evidence.
+
+Real runs on `gemini-3.1-flash-lite`, all 124 questions, against search-only on the same questions:
+
+| | search-only | first agent (20 questions) | agent (all 124) |
+|---|---|---|---|
+| Answered (in scope) | 76.0% | 70.6% (search-only 70.6% on those 20) | 95.2% (tune 92.3%, holdout 98.1%) |
+| Answered from an answering card | 65.4% | 64.7% | 90.4% |
+| Verified | 65.4% | 58.8% | 69.2% |
+| Out of scope refused | 90.0% | 100% (3 questions) | 100% |
+| Model calls / tokens in per question | – | 2.0 / 4,400 | 1.5 / 6,600 |
+
+What the numbers say:
+- The ranking scores match search-only, because the agent starts from the same first search.
+- **What the agent adds is answering.** It writes answers where the extractive writer found nothing to copy, and it searches again in the data's own words.
+- **Most agent answers are Partially verified rather than Verified.** The checker finds part of their wording outside the cited passages. That is the next thing to look at.
+- **Five answerable questions still get No evidence.** They include "Who developed Helix Jump?" and "Which ball games lead in Germany?"

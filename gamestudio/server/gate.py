@@ -22,6 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+import agent as agent_module
 import pages
 
 ITERATIONS = 240_000
@@ -32,6 +33,10 @@ SESSION_HOURS = 12
 MAX_TRIES = 5
 WAIT_SECONDS = 60
 MAX_FORM_BYTES = 4096
+MAX_ASK_BYTES = 16384
+ASK_LIMIT = 30  # questions to the agent per session...
+ASK_WINDOW = 600  # ...in this many seconds
+ASK_FAILURE = {"busy": 503, "unavailable": 503, "timeout": 504, "bad_input": 400}  # anything else: 502
 
 # The landing page's own files: the only things served as plain files.
 PUBLIC = {"index.html", "styles.css", "covers.js", "main.js", "gate.css", "assets"}
@@ -246,6 +251,25 @@ class Limiter:
             self.fails.pop(key, None)
 
 
+class Quota:
+    """At most `limit` questions per session in any `window` seconds."""
+
+    def __init__(self, now=time.time, limit=ASK_LIMIT, window=ASK_WINDOW):
+        self.now, self.limit, self.window = now, limit, window
+        self.asked = {}
+        self.lock = threading.Lock()
+
+    def take(self, key):
+        with self.lock:
+            now = self.now()
+            recent = [t for t in self.asked.get(key, []) if now - t < self.window]
+            if len(recent) >= self.limit:
+                self.asked[key] = recent
+                return False
+            self.asked[key] = recent + [now]
+            return True
+
+
 # ---------- the website ----------
 
 def safe_file(root, parts):
@@ -264,14 +288,17 @@ def safe_file(root, parts):
 
 
 class App:
-    """site: the landing page folder. dashboard: the built product dashboard (a folder with index.html), or None."""
+    """site: the landing page folder. dashboard: the built product dashboard (a folder with index.html), or None.
+    agent: answers the dashboard's questions (agent.Agent), or None."""
 
-    def __init__(self, site, store, now=time.time, log=False, dashboard=None):
+    def __init__(self, site, store, now=time.time, log=False, dashboard=None, agent=None):
         self.site = Path(site).resolve()
         self.dashboard = Path(dashboard) if dashboard else None
         self.store = store
         self.sessions = Sessions(now=now)
         self.limiter = Limiter(now=now)
+        self.quota = Quota(now=now)
+        self.agent = agent
         self.log = log
 
 
@@ -294,6 +321,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.step_two(message)
         if parts.path == "/workspace":
             return self.workspace()
+        if parts.path == "/workspace/ask":
+            return self.ask_status()
         if parts.path == "/workspace/dashboard":
             return self.redirect("/workspace/dashboard/")
         if parts.path.startswith("/workspace/dashboard/"):
@@ -301,6 +330,8 @@ class Handler(BaseHTTPRequestHandler):
         return self.static(parts.path)
 
     def do_POST(self):
+        if urlsplit(self.path).path == "/workspace/ask":
+            return self.ask()
         route = {
             "/projects/enter": self.enter,
             "/projects/role": self.choose_team,
@@ -387,6 +418,50 @@ class Handler(BaseHTTPRequestHandler):
             return self.not_found()
         self.send_file(file, cache="no-store", frames="SAMEORIGIN")
 
+    # ----- the dashboard's questions -----
+    def product_session(self):
+        """(token, session) for a signed-in product session, else answers 403 and returns None."""
+        token, session = self.current()
+        if not session or session["role"] != "product":
+            self.json({"ok": False, "error": "not_allowed"}, 403)
+            return None
+        return token, session
+
+    def ask_status(self):
+        if self.product_session():
+            self.json(self.app.agent.status() if self.app.agent else {"agent": False, "model": None})
+
+    def ask(self):
+        signed_in = self.product_session()
+        if not signed_in:
+            return
+        origin = self.headers.get("Origin")
+        if origin and origin not in (f"http://{self.headers.get('Host')}", f"https://{self.headers.get('Host')}"):
+            return self.json({"ok": False, "error": "not_allowed"}, 403)
+        if not self.headers.get("Content-Type", "").startswith("application/json"):
+            return self.json({"ok": False, "error": "not_json"}, 415)
+        body = self.read_body(MAX_ASK_BYTES)
+        if body is None:
+            return
+        try:
+            data = json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            data = None
+        if not isinstance(data, dict):
+            return self.json({"ok": False, "error": "bad_input"}, 400)
+        if not self.app.agent or not self.app.agent.status()["agent"]:
+            return self.json({"ok": False, "error": "unavailable"}, 503)
+        if not self.app.quota.take(signed_in[0]):
+            return self.json({"ok": False, "error": "too_many"}, 429)
+        question = {"q": data.get("q"), "history": data.get("history", []), "prevEntities": data.get("prevEntities", [])}
+        try:
+            reply = self.app.agent.ask(question)
+        except agent_module.AgentError as e:
+            return self.json({"ok": False, "error": e.code}, ASK_FAILURE.get(e.code, 502))
+        if reply.get("ok"):
+            return self.json(reply)
+        self.json(reply, ASK_FAILURE.get(reply.get("error"), 502))
+
     def sign_out(self, _password):
         token, _ = self.current()
         self.app.sessions.drop(token)
@@ -429,11 +504,16 @@ class Handler(BaseHTTPRequestHandler):
         return token, session
 
     def read_form(self):
+        body = self.read_body(MAX_FORM_BYTES)
+        return None if body is None else parse_qs(body.decode("utf-8", "replace"))
+
+    def read_body(self, limit):
+        """The request body, or None after answering 413 (too big) or 400 (no length)."""
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             length = -1
-        if length < 0 or length > MAX_FORM_BYTES:
+        if length < 0 or length > limit:
             # Read what was sent (up to 1 MB) before refusing, so the reply is not
             # lost to a reset connection; anything bigger is cut off.
             left = min(length, 1 << 20)
@@ -446,7 +526,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(413 if length > 0 else 400)
             self.finish_headers(b"")
             return None
-        return parse_qs(self.rfile.read(length).decode("utf-8", "replace"))
+        return self.rfile.read(length)
+
+    def json(self, data, status=200):
+        body = json.dumps(data).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.finish_headers(body)
 
     def page(self, html, status=200):
         body = html.encode("utf-8")

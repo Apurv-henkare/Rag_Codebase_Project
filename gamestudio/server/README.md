@@ -26,6 +26,20 @@ npm run build
 
 Until it is built, the Product space says how to build it. Every project's product team sees this same dashboard for now. The Developer space is still a placeholder.
 
+### Ask the data with Gemini
+
+The dashboard's Ask section is answered by a Gemini agent when this server can run it: Node.js installed, and `GEMINI_API_KEY` in the `.env` file at the repo root or in `business/.env` (git ignores both):
+
+```
+GEMINI_API_KEY=your-key-here
+```
+
+The server says at start-up whether the agent is on. A key added later is picked up within 30 seconds. Without one, Ask is search-only.
+
+- The browser posts the question to `/workspace/ask` (product sessions only, same site, JSON, 16 KB at most). The server starts `business/dashboard/src/rag/agent/cli.mjs` with Node for that question and returns its checked answer. The key is read by that program and is never sent to the browser.
+- Each question's passages are sent to Google.
+- Each session may ask 30 questions in 10 minutes. Two questions are answered at once, and one gets 90 seconds.
+
 ## Projects and passwords
 
 Each project has three passwords:

@@ -1,6 +1,8 @@
 // "Ask the data": a question box that answers only from this project's data.
 // Search runs in the page; on the published claude.ai link Claude writes the answer from the passages found,
-// and the page checks every statement before it is shown. Elsewhere the answer is built from the passages directly.
+// and the page checks every statement before it is shown. In the GameStudio Product space, a Gemini agent on the
+// server searches in steps and writes the answer (agent/), checked by the same code. Elsewhere the answer is built
+// from the passages directly.
 import { useEffect, useMemo, useRef, useState } from "react";
 import raw from "./index.json";
 import "./ask.css";
@@ -50,16 +52,40 @@ const ERROR_COPY = {
   upstream_error: "Claude couldn't be reached.",
 };
 
+// GameStudio agent errors (gamestudio/server): codes from the server or the agent
+const AGENT_OFF = new Set(["unavailable", "no_key", "bad_key"]);
+const AGENT_ERROR = {
+  rate_limited: "Gemini is busy or its usage limit was reached. Try again in a moment.",
+  too_many: "That's a lot of questions in the last 10 minutes. Wait a few minutes, then ask again.",
+  busy: "Other questions are being answered right now. Try again in a moment.",
+  timeout: "Gemini took too long to answer.",
+  blocked: "Gemini declined this question.",
+  not_allowed: "Your GameStudio session has ended. Sign in again for written answers.",
+  stale: "This page's copy of the data is older than the server's. Rebuild the dashboard (npm run build).",
+  unavailable: "The Gemini agent isn't set up on this server.",
+  no_key: "The Gemini agent isn't set up on this server.",
+  bad_key: "The server's Gemini key was refused.",
+  upstream_error: "Gemini couldn't be reached.",
+};
+const IN_GAMESTUDIO = typeof location !== "undefined" && location.pathname.startsWith("/workspace/dashboard/");
+
+function stepText(s) {
+  if (s.tool === "search_data") return `searched “${s.query}”`;
+  const a = s.args || {};
+  return `ranked games by ${String(a.by).replace(/_/g, " ")}${a.store ? ` on ${a.store}` : ""}${a.category ? ` (${a.category})` : ""}`;
+}
+
 let turnSeq = 0;
 
 export default function AskSection() {
   const [index, setIndex] = useState(null);
-  const [mode, setMode] = useState("checking"); // checking | claude | search
+  const [mode, setMode] = useState("checking"); // checking | claude | agent | search
   const [turns, setTurns] = useState([]);
   const [input, setInput] = useState("");
   const [activeId, setActiveId] = useState(null);
   const [lit, setLit] = useState(null);
   const sampleRef = useRef(null);
+  const agentRef = useRef(false);
   const ctlRef = useRef(null);
   const inputRef = useRef(null);
   const endRef = useRef(null);
@@ -70,14 +96,22 @@ export default function AskSection() {
     return () => clearTimeout(id);
   }, []);
 
-  // Claude is only reachable inside a claude.ai viewer
+  const byId = useMemo(() => (index ? new Map(index.chunks.map((c) => [c.id, c])) : null), [index]);
+
+  // Claude is only reachable inside a claude.ai viewer; the Gemini agent only in the GameStudio Product space
   useEffect(() => {
     let live = true;
     (async () => {
       const s = typeof window !== "undefined" && window.claude?.use ? await window.claude.use("sample").catch(() => null) : null;
+      let agent = false;
+      if (!s && IN_GAMESTUDIO) {
+        const info = await fetch("/workspace/ask", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        agent = Boolean(info?.agent);
+      }
       if (!live) return;
       sampleRef.current = s;
-      setMode(s ? "claude" : "search");
+      agentRef.current = agent;
+      setMode(s ? "claude" : agent ? "agent" : "search");
     })();
     return () => { live = false; ctlRef.current?.abort(); };
   }, []);
@@ -106,6 +140,8 @@ export default function AskSection() {
       const result = verifyAnswer(extractiveAnswer(q, retrieval, index), retrieval.hits, retrieval, index);
       update(id, { status: "done", retrieval, result, writer: "search", note });
     };
+    // the agent can search again with other words, so it is asked even when this first search finds too little
+    if (agentRef.current) return askAgent(id, q, retrieval, prev, offline);
     if (!retrieval.enough) return update(id, { status: "done", retrieval, result: verifyAnswer(null, retrieval.hits, retrieval, index), writer: "search" });
     const sample = sampleRef.current;
     if (!sample) return offline(null);
@@ -130,6 +166,34 @@ export default function AskSection() {
     }
   }
 
+  async function askAgent(id, q, retrieval, prev, offline) {
+    update(id, { status: "thinking", retrieval, pendingBy: "gemini" });
+    const ctl = new AbortController();
+    ctlRef.current = ctl;
+    const history = turns.filter((t) => t.result).slice(-2).map((t) => ({ q: t.q, answer: t.result.claims.map((c) => c.text).join(" ") }));
+    try {
+      const res = await fetch("/workspace/ask", {
+        method: "POST", credentials: "same-origin", signal: ctl.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ q, history, prevEntities: prev?.retrieval.entities || [] }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!data?.ok) throw Object.assign(new Error("agent"), { code: data?.error || "upstream_error" });
+      const hits = data.ids.map((cid) => ({ chunk: byId.get(cid) })).filter((h) => h.chunk);
+      if (hits.length !== data.ids.length) throw Object.assign(new Error("agent"), { code: "stale" });
+      update(id, {
+        status: "done", writer: "gemini", steps: data.steps, result: data.result,
+        retrieval: { ...retrieval, hits, entities: data.entities, enough: data.enough },
+      });
+    } catch (e) {
+      if (e?.name === "AbortError") return update(id, { status: "stopped", retrieval });
+      if (AGENT_OFF.has(e?.code)) { agentRef.current = false; setMode("search"); }
+      offline(`${AGENT_ERROR[e?.code] || AGENT_ERROR.upstream_error} Showing the matching facts instead.`);
+    } finally {
+      if (ctlRef.current === ctl) ctlRef.current = null;
+    }
+  }
+
   const onSubmit = (e) => { e.preventDefault(); ask(input); };
 
   return (
@@ -139,6 +203,7 @@ export default function AskSection() {
           <span className={`ask-mode-dot ${mode}`} aria-hidden="true" />
           {mode === "checking" && "Getting ready…"}
           {mode === "claude" && "Claude writes each answer from the data found; this page checks every statement before showing it."}
+          {mode === "agent" && "Gemini answers in steps: it searches the data, searches again with other words when it finds too little, and writes the answer. This page checks every statement before showing it."}
           {mode === "search" && "Search-only: Claude isn't available here, so answers show the matching facts directly. On the published claude.ai link, Claude writes them."}
         </div>
 
@@ -169,7 +234,7 @@ export default function AskSection() {
           <input id="ask-input" ref={inputRef} type="text" autoComplete="off" maxLength={400}
             placeholder={index ? "Ask a question about the data…" : "Loading the data…"}
             value={input} onChange={(e) => setInput(e.target.value)} disabled={!index} />
-          {busy && mode === "claude" ? (
+          {busy && (mode === "claude" || mode === "agent") ? (
             <button type="button" className="ask-btn stop" onClick={() => ctlRef.current?.abort()}>Stop</button>
           ) : (
             <button type="submit" className="ask-btn" disabled={!index || busy || !input.trim()}>Ask</button>
@@ -215,9 +280,11 @@ function Cite({ sid, lit, onLight }) {
 
 function Answer({ turn, lit, onLight, onFocusTurn, onAsk }) {
   if (turn.status === "searching") return <div className="answer pending">Searching the data…</div>;
-  if (turn.status === "thinking") return <div className="answer pending">Found {turn.retrieval.hits.length} passages. Claude is writing an answer from them…</div>;
+  if (turn.status === "thinking") {
+    return <div className="answer pending">{turn.pendingBy === "gemini" ? "Gemini is searching the data and writing an answer…" : `Found ${turn.retrieval.hits.length} passages. Claude is writing an answer from them…`}</div>;
+  }
   if (turn.status === "stopped") return <div className="answer pending">Stopped. Ask again when you&apos;re ready.</div>;
-  const { result, retrieval, writer, note } = turn;
+  const { result, retrieval, writer, note, steps } = turn;
   const hits = retrieval.hits;
   const caveats = [...new Set(result.claims.flatMap((c) => c.sources).map((s) => hits[Number(s.slice(1)) - 1]?.chunk.caveatText).filter(Boolean))];
 
@@ -226,11 +293,13 @@ function Answer({ turn, lit, onLight, onFocusTurn, onAsk }) {
       <div className="answer-head">
         <StatusBadge label={result.label} />
         <span className="answer-by muted">
-          {result.label === "none" ? "No answer written" : writer === "claude" ? "Written by Claude from the data, checked by this page" : "Matching facts from the data"}
+          {result.label === "none" ? "No answer written" : writer === "claude" ? "Written by Claude from the data, checked by this page"
+            : writer === "gemini" ? "Written by Gemini from the data, checked by this page" : "Matching facts from the data"}
         </span>
       </div>
       <p className="answer-note">{noteFor(result)}</p>
       {note && <p className="answer-warn">{note}</p>}
+      {steps?.length > 0 && <p className="answer-steps muted">How Gemini looked: {steps.map(stepText).join(" · ")}</p>}
 
       {result.label === "none" ? (
         <NoEvidence result={result} lit={lit} onLight={onLight} />
