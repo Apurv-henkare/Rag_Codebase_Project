@@ -45,6 +45,10 @@ RRF_K            = 60      # RRF formula: score = 1 / (60 + rank)
 MAX_RETRIES        = 1     # if Python checks fail, ask the LLM once more, then give up
 MAX_SNIPPETS_SHOWN = 5     # max code snippets shown under an answer
 
+# ---- Run in game (Phase 8, sandbox.py) ----
+LOVE_EXE        = Path("C:/Program Files/LOVE/lovec.exe")   # lovec = the engine that also prints errors as text
+GAME_TIME_LIMIT = 120      # seconds a test game may run before it is closed (stops endless loops)
+
 # ---- Fixed replies ----
 NOT_FOUND    = "I couldn't find that."
 NOT_RELIABLE = "I couldn't answer this reliably."
