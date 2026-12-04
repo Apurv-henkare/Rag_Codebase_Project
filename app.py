@@ -4,8 +4,10 @@ import math
 import time
 import streamlit as st
 import cache
-from rag import ask
+from rag import ask, repair_answer
 from rebuild import changed_files
+from sandbox import run_in_game
+from config import NOT_RELIABLE, NOT_FOUND
 
 LATENCY_PERCENTILE = 95      # p95 = 95% of answers took this long or less
 
@@ -67,6 +69,68 @@ def show_details(message):
                + " · " + str(round(message["seconds"], 2)) + " s")
 
 
+def can_run(message):
+    """Only checked new code can be run: write_code answers that passed the Python checks."""
+    if message["type"] != "write_code":
+        return False
+    if message["content"] in (NOT_RELIABLE, NOT_FOUND):
+        return False
+    return "```lua" in message["content"]
+
+
+def click_run(message):
+    """Run the new code. If the game crashes: send the error to Gemini once (self-repair),
+    then run the fixed code."""
+    if "fixed" in message:
+        del message["fixed"]                       # forget the repair from an older click
+    with st.spinner("The game is open in its own window. Close it to come back here."):
+        message["run"] = run_in_game(message["content"])
+    if message["run"]["status"] != "crash" or "chunks" not in message:
+        return
+
+    calls_before = cache.API_CALLS["count"]
+    with st.spinner("The game crashed. Sending the error to Gemini for one fix..."):
+        message["fixed"] = repair_answer(message["question"], message["chunks"],
+                                         message["content"], message["run"]["output"])
+    st.session_state.api_calls = st.session_state.api_calls + cache.API_CALLS["count"] - calls_before
+    if message["fixed"] != "":
+        with st.spinner("Running the FIXED code. Close the game window to come back here."):
+            message["fixed_run"] = run_in_game(message["fixed"])
+
+
+def show_run(message, i):
+    """The '▶ Run in game' button, the result of the run, and the self-repair (if any)."""
+    if not can_run(message):
+        return
+    if st.button("▶ Run in game (a copy - your real game is not changed)", key="run" + str(i)):
+        click_run(message)
+    if "run" not in message:
+        return
+    show_run_result(message["run"])
+
+    if "fixed" not in message:
+        return
+    st.markdown("### 🔧 Self-repair: the error was sent back to Gemini")
+    if message["fixed"] == "":
+        st.warning("The fixed code failed the Python checks, so it was not run.")
+        return
+    st.markdown(message["fixed"])
+    show_run_result(message["fixed_run"])
+
+
+def show_run_result(run):
+    """What changed in the copy, and ✅ / ❌ / ⚠️."""
+    for line in run["changes"]:
+        st.markdown("- " + line)
+    if run["status"] == "ok":
+        st.success("✅ " + run["message"])
+    elif run["status"] == "crash":
+        st.error("❌ " + run["message"])
+        st.code(run["output"][:1500], language="text", wrap_lines=True)
+    else:
+        st.warning("⚠️ " + run["message"])
+
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
     st.session_state.latencies = []
@@ -85,11 +149,13 @@ if not st.session_state.messages:
             clicked = EXAMPLES[i]
 
 # ---- old messages ----
-for message in st.session_state.messages:
+for i in range(len(st.session_state.messages)):
+    message = st.session_state.messages[i]
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
         if message["role"] == "assistant":
             show_details(message)
+            show_run(message, i)
 
 # ---- new message ----
 question = st.chat_input("Ask about the game code or the engine docs")
@@ -119,10 +185,12 @@ if question:
             message = {"role": "assistant", "content": result["answer"],
                        "sources": result["sources"], "uses": result["uses"],
                        "snippets": result["snippets"],
+                       "question": result.get("question", question), "chunks": result.get("chunks", []),
                        "type": result["plan"].answer_type, "search_in": result["plan"].search_in,
                        "calls": calls, "seconds": seconds}
             st.markdown(message["content"])
             show_details(message)
+            show_run(message, len(st.session_state.messages))
             st.session_state.messages.append(message)
             st.session_state.latencies.append(seconds)
         st.session_state.api_calls = st.session_state.api_calls + calls

@@ -5,7 +5,7 @@ from planner import make_plan
 from search import search
 from answer import write_answer, source_label
 from verify import check_answer, build_sources, cited_numbers, get_snippet
-from code_check import check_code
+from code_check import check_code, get_lua_blocks
 from config import NOT_FOUND, NOT_RELIABLE, OUT_OF_SCOPE, HELP_TEXT, MAX_RETRIES, MAX_SNIPPETS_SHOWN
 
 
@@ -66,6 +66,8 @@ def ask(question):
                            + ", ".join(plan.out_of_scope_parts) + ")")
 
     chunks = search(question, plan.search_in, extra_query=plan.search_query)   # question + planner keywords
+    result["question"] = answer_question       # kept for repair_answer (the app's Run button)
+    result["chunks"] = chunks
     answer = write_answer(answer_question, plan.answer_type, chunks)
     problems, uses = run_checks(answer, chunks, plan.answer_type)
 
@@ -93,6 +95,22 @@ def ask(question):
     result["snippets"] = get_snippets(answer, chunks)
     result["uses"] = uses
     return result
+
+
+def repair_answer(question, chunks, old_answer, game_error):
+    """Runtime self-repair, one try: the game crashed with the new code, so send Gemini
+    its own code + the game's error and ask for a fixed version.
+    Returns the fixed answer, or '' if the fixed answer fails the Python checks."""
+    old_code = "\n".join(get_lua_blocks(old_answer))
+    feedback = ("Your previous new code crashed when the game ran it.\n"
+                "Your previous code:\n```lua\n" + old_code + "```\n"
+                "The game's error:\n" + game_error[:800] + "\n"
+                "Write the answer again with this crash fixed. Change only what is needed.")
+    answer = write_answer(question, "write_code", chunks, feedback)
+    problems, uses = run_checks(answer, chunks, "write_code")
+    if problems:
+        return ""
+    return answer
 
 
 def print_result(result):
