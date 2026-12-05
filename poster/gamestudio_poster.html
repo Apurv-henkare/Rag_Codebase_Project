@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GameStudio – Project Poster</title>
+<style>
+  /* Colours from Inflate's own 16-colour palette */
+  :root {
+    --night: #1a1c2c; --navy: #29366f; --slate: #333c57; --steel: #566c86; --mist: #94b0c2; --snow: #f4f4f4;
+    --red: #b13e53; --orange: #ef7d57; --gold: #ffcd75; --lime: #a7f070; --green: #38b764; --teal: #257179;
+    --blue: #3b5dc9; --sky: #41a6f6; --cyan: #73eff7; --dirt: #8a5a3c;
+    --paper: #fbf8ef;
+    --dev: #ef7d57; --dev-dark: #c4552f; --dev-bg: #fff1e8;
+    --biz: #257179; --biz-bg: #e6f4f1;
+    --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+    --chunky: "Arial Black", "Segoe UI Black", Impact, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #cfd6dc; font-family: "Segoe UI", system-ui, Arial, sans-serif; color: var(--night); }
+  .poster { width: 1240px; margin: 20px auto; background: var(--paper); box-shadow: 0 8px 40px rgba(0,0,0,.25); }
+  b { font-weight: 700; }
+  .inner { padding: 0 40px 34px; }
+
+  /* ---------- pixel helpers ---------- */
+  .px { border: 4px solid var(--night); box-shadow: 6px 6px 0 var(--night); background: #fff; }
+  .chip { display: inline-block; font-family: var(--mono); font-size: 13px; background: #f1efe7; border: 2px solid var(--night); padding: 0 6px; margin: 2px 2px; }
+
+  /* ================= HEADER: a level from the game ================= */
+  .sky { position: relative; background: #41a6f6; padding: 26px 40px 0; overflow: hidden; }
+  .sky::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: #73eff7; }
+  .cloud { position: absolute; background: var(--snow); height: 22px; box-shadow: 0 6px 0 #c9dbe8; }
+  .cloud::before, .cloud::after { content: ""; position: absolute; background: var(--snow); }
+  .cloud::before { width: 55%; height: 18px; top: -16px; left: 14%; }
+  .cloud::after { width: 30%; height: 12px; top: -26px; left: 30%; }
+  .logo { background: #fff; border: 4px solid var(--night); box-shadow: 4px 4px 0 var(--night); padding: 6px 12px; line-height: 0; }
+  .logo img { height: 58px; width: auto; }
+  .topline { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--night); position: relative; }
+  .title-row { display: grid; grid-template-columns: auto 1fr; gap: 34px; align-items: center; position: relative; margin-top: 10px; }
+  h1 { margin: 0; font-family: var(--chunky); font-size: 104px; line-height: .9; color: var(--gold); letter-spacing: .01em;
+       text-shadow: 5px 0 0 var(--night), -5px 0 0 var(--night), 0 5px 0 var(--night), 0 -5px 0 var(--night), 5px 5px 0 var(--night), -5px -5px 0 var(--night), 5px -5px 0 var(--night), -5px 5px 0 var(--night), 10px 10px 0 var(--navy); }
+  .acro { background: #1f2236; color: var(--snow); border: 4px solid var(--night); padding: 12px 16px; font-size: 20px; line-height: 1.38; font-weight: 600; }
+  .acro span { color: var(--gold); font-family: var(--chunky); font-size: 23px; }
+  .lede { position: relative; font-size: 22px; line-height: 1.4; font-weight: 700; color: var(--night); margin: 18px 0 96px; max-width: 1120px; background: #effbfd; border: 4px solid var(--night); padding: 10px 14px; }
+  .lede .o { color: var(--dev-dark); }
+  .lede .t { color: var(--biz); }
+  .ground { position: relative; height: 54px; background: var(--dirt); border-top: 12px solid var(--green);
+            box-shadow: inset 0 -10px 0 #6b4229; }
+  .ground::before { content: ""; position: absolute; top: -18px; left: 0; right: 0; height: 6px; background: var(--lime); }
+  .ball { position: absolute; bottom: 66px; left: 70px; width: 58px; height: 58px; border-radius: 50%; border: 4px solid var(--night);
+          background: var(--red); overflow: hidden; }
+  .ball::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 20px; background: var(--orange); }
+  .ball::after { content: ""; position: absolute; left: 0; right: 0; top: 20px; height: 9px; background: var(--snow); }
+  .gem { position: absolute; bottom: 104px; width: 22px; height: 22px; background: var(--gold); border: 3px solid var(--night); transform: rotate(45deg); }
+  .people { position: absolute; left: 140px; right: 40px; bottom: 10px; display: flex; gap: 30px; font-size: 16px; color: var(--snow); font-weight: 600; }
+  .people b { color: var(--gold); }
+
+  /* ================= LEVEL HEADERS ================= */
+  section { margin-top: 30px; }
+  .lvl { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .lvl .tag { font-family: var(--chunky); font-size: 15px; letter-spacing: .06em; color: var(--snow); background: var(--night); padding: 5px 12px; box-shadow: 4px 4px 0 var(--orange); }
+  .lvl h2 { margin: 0; font-family: var(--chunky); font-size: 27px; letter-spacing: -.01em; }
+  .lvl .rule { flex: 1; height: 0; border-top: 4px dashed var(--night); }
+
+  /* ================= LEVEL 1 ================= */
+  .why { display: grid; grid-template-columns: 1fr 1.15fr 1.25fr; gap: 22px; }
+  .why .px { padding: 16px 18px; font-size: 16px; line-height: 1.5; }
+  .k { font-family: var(--mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--steel); margin-bottom: 6px; }
+  .bigq { font-family: var(--chunky); font-size: 25px; line-height: 1.2; }
+  .hyp { margin-top: 12px; background: var(--dev-bg); border-left: 6px solid var(--dev); padding: 9px 12px; font-size: 15px; line-height: 1.45; }
+  .rq { display: grid; grid-template-columns: 50px 1fr; gap: 6px 6px; font-size: 15px; line-height: 1.4; }
+  .rq .id { font-family: var(--chunky); color: var(--dev-dark); font-size: 15px; }
+
+  /* ================= LEVEL 2: ARCHITECTURE ================= */
+  .site { display: grid; grid-template-columns: 1fr 50px 1fr 50px 1.2fr; align-items: stretch; }
+  .node { padding: 12px 14px; font-size: 15.5px; line-height: 1.42; }
+  .node h3 { margin: 2px 0 4px; font-family: var(--chunky); font-size: 19px; }
+  .node.dark { background: var(--night); color: var(--snow); }
+  .node.n1 { background: #fff; color: var(--night); }
+  .node.n1 .k { color: var(--steel); }
+  .node.n2 { background: var(--gold); color: var(--night); }
+  .node.n2 .k { color: var(--red); }
+  .node.n3 { background: #9fd3fa; color: var(--night); }
+  .node.n3 .k { color: var(--navy); }
+  .node.n3 b { color: var(--navy); }
+  .node.dark .k { color: var(--gold); }
+  .arrowh { display: flex; align-items: center; justify-content: center; font-family: var(--chunky); font-size: 26px; color: var(--night); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 0 10px; text-align: center; font-family: var(--chunky); font-size: 15px; }
+  .split .o { color: var(--dev-dark); }
+  .split .t { color: var(--biz); }
+
+  .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .lane { border: 4px solid var(--night); box-shadow: 8px 8px 0 var(--night); }
+  .lane-top { padding: 12px 16px; color: #fff; }
+  .dev .lane-top { background: var(--dev); }
+  .biz .lane-top { background: var(--biz); }
+  .lane-top .k { color: #fff; margin: 0; }
+  .lane-top h3 { margin: 2px 0 0; font-family: var(--chunky); font-size: 25px; line-height: 1.1; }
+  .lane-top p { margin: 4px 0 0; font-size: 15.5px; }
+  .lane-body { padding: 14px 16px 16px; }
+  .dev .lane-body { background: var(--dev-bg); }
+  .biz .lane-body { background: var(--biz-bg); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: #fff; border: 3px solid var(--night); padding: 8px 10px; text-align: center; }
+  .stat b { display: block; font-family: var(--chunky); font-size: 32px; line-height: 1.05; }
+  .dev .stat b { color: var(--dev-dark); }
+  .biz .stat b { color: var(--biz); }
+  .stat span { font-size: 14px; font-weight: 600; color: var(--slate); }
+
+  .stage { display: grid; grid-template-columns: 46px 1fr; gap: 12px; background: #fff; border: 3px solid var(--night); padding: 10px 12px; align-items: start; }
+  .stage .num { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; font-family: var(--chunky); font-size: 21px; color: #fff; border: 3px solid var(--night); }
+  .dev .stage .num { background: var(--dev); }
+  .biz .stage .num { background: var(--biz); }
+  .stage h4 { margin: 0 0 3px; font-family: var(--chunky); font-size: 17px; }
+  .stage p { margin: 0; font-size: 15px; line-height: 1.45; }
+  .down { text-align: center; font-family: var(--chunky); font-size: 18px; line-height: 1; padding: 5px 0; color: var(--slate); }
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
+  .tools div { border: 2px dashed var(--dev-dark); background: var(--dev-bg); padding: 5px 7px; font-size: 13.5px; line-height: 1.35; }
+  .biz .tools div { border-color: var(--biz); background: var(--biz-bg); }
+  .tools div b { display: block; font-family: var(--mono); font-size: 14px; }
+  .ans { margin-top: 6px; background: var(--dev-bg); border: 2px solid var(--dev-dark); padding: 6px 9px; font-size: 14.5px; line-height: 1.45; }
+  .ans .eg { font-family: var(--mono); color: var(--dev-dark); }
+  .ans .cite { font-family: var(--mono); font-weight: 700; color: var(--dev-dark); }
+  .ans .srcs { margin-top: 4px; }
+  .ans .srcs .chip { font-size: 12px; padding: 0 4px; }
+  .refuse { margin-top: 6px; font-weight: 700; color: var(--red); font-size: 14.5px; }
+  .labels span { display: inline-block; font-weight: 700; font-size: 14px; padding: 2px 8px; border: 2px solid var(--night); margin: 4px 4px 0 0; }
+  .labels .v { background: var(--lime); }
+  .labels .pv { background: var(--gold); }
+  .labels .ne { background: #f3b4b4; }
+  .sections { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .sections span { font-size: 14px; font-weight: 700; background: #fff; border: 2px solid var(--biz); padding: 2px 8px; }
+  .finds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .find { background: var(--night); color: var(--snow); padding: 9px 10px; border: 3px solid var(--night); font-size: 13.5px; line-height: 1.35; }
+  .find b { display: block; font-family: var(--chunky); font-size: 16px; color: var(--gold); margin-bottom: 2px; }
+
+  .askx { grid-column: 1 / -1; margin-top: 12px; background: #fff; border: 3px solid var(--night); padding: 10px 14px; }
+  .askx .k { margin-bottom: 6px; color: var(--biz); }
+  .askx div.qs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .askx div.qs span { font-family: var(--mono); font-size: 14px; line-height: 1.4; background: var(--biz-bg); border: 2px dashed var(--biz); padding: 6px 9px; }
+  .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; }
+  .rule-card { padding: 10px 12px; font-size: 15px; line-height: 1.4; }
+  .rule-card h4 { margin: 0 0 3px; font-family: var(--chunky); font-size: 17px; }
+
+  /* ================= LEVEL 3: A REAL RUN ================= */
+  .run { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; align-items: start; }
+  .story { padding: 16px 18px; font-size: 16px; line-height: 1.5; }
+  .story .bigq { font-size: 24px; margin-bottom: 8px; }
+  .trace { padding: 6px 12px; }
+  .trace table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .trace td { padding: 7px 6px; border-bottom: 2px dotted var(--mist); vertical-align: top; }
+  .trace tr:last-child td { border-bottom: none; }
+  .trace .ph span { font-family: var(--chunky); font-size: 12.5px; color: #fff; background: var(--slate); padding: 2px 7px; }
+  .trace .ph span.o { background: var(--dev-dark); }
+  .trace .ph span.g { background: var(--green); }
+  .trace .call { font-family: var(--mono); font-size: 14.5px; }
+  .ok { color: var(--green); font-weight: 900; }
+  .no { color: var(--red); font-weight: 900; }
+
+  /* ================= LEVEL 4: RESULTS (HUD) ================= */
+  .hud-row { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .hud { border: 4px solid var(--night); box-shadow: 8px 8px 0 var(--night); background: var(--night); color: var(--snow); padding: 14px 16px; }
+  .hud h3 { margin: 0 0 10px; font-family: var(--chunky); font-size: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .hud h3 small { font-family: var(--mono); font-size: 12.5px; letter-spacing: .1em; color: var(--mist); font-weight: 700; }
+  .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .meter { background: var(--slate); border: 3px solid #0e0f18; padding: 9px 11px; }
+  .meter .lab { font-family: var(--mono); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--cyan); font-weight: 700; }
+  .meter .val { font-family: var(--chunky); font-size: 38px; line-height: 1.05; color: var(--gold); }
+  .meter .val small { font-size: 16px; color: var(--mist); }
+  .meter p { margin: 3px 0 0; font-size: 14px; line-height: 1.35; color: #d7e0e8; }
+  .bar { height: 14px; background: #0e0f18; border: 2px solid #0e0f18; margin-top: 6px; }
+  .bar i { display: block; height: 100%; background: var(--lime); }
+  .bar i.c { background: var(--cyan); }
+  .bar i.r { background: var(--orange); }
+  .tag-f { display: inline-block; font-family: var(--chunky); font-size: 12px; padding: 1px 7px; margin-right: 4px; color: var(--night); }
+  .tag-f.f { background: var(--cyan); }
+  .tag-f.c { background: var(--lime); }
+  .note { font-size: 13.5px; color: var(--steel); margin-top: 12px; line-height: 1.45; }
+
+  /* ================= LEVEL 5: TRAPS ================= */
+  .traps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .trap { padding: 10px 12px; font-size: 15px; line-height: 1.4; }
+  .trap .bad { font-weight: 800; color: var(--red); }
+  .trap .fix { font-weight: 700; color: var(--green); }
+
+  /* ================= FOOTER ================= */
+  .bottom { display: grid; grid-template-columns: 1.25fr 1fr; gap: 26px; margin-top: 30px; align-items: stretch; }
+  .stack { padding: 12px 16px; font-size: 14.5px; line-height: 1.55; }
+  .closing { background: var(--night); color: #fff; border: 4px solid var(--night); box-shadow: 8px 8px 0 var(--orange); padding: 18px 22px; display: flex; align-items: center; }
+  .closing div { font-family: var(--chunky); font-size: 28px; line-height: 1.2; }
+  .closing .o { color: var(--orange); }
+  .closing .t { color: var(--cyan); }
+
+  /* PDF: one tall page, exactly the poster's size, with all colours */
+  @page { size: 1240px 4230px; margin: 0; }
+  @media print {
+    html, body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .poster { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+
+<!-- ======================= HEADER: drawn like a level of Inflate ======================= -->
+<div class="sky">
+  <div class="cloud" style="width:130px; bottom:118px; right:330px"></div>
+  <div class="cloud" style="width:96px; bottom:96px; right:160px"></div>
+  <div class="cloud" style="width:150px; bottom:112px; left:42%"></div>
+  <div class="topline"><span>Project poster · Plaksha University · 2026</span><span class="logo"><img src="plaksha_logo.png" alt="Plaksha University"></span></div>
+  <div class="title-row">
+    <h1>GAME<br>STUDIO</h1>
+    <div class="acro">
+      <span>G</span>rounded answers, only from the studio's own code and data<br>
+      <span>A</span>gent that explores a 12K-line game like a developer<br>
+      <span>M</span>arket insight from 790K player reviews<br>
+      <span>E</span>very answer cited, checked, and play-tested
+    </div>
+  </div>
+  <p class="lede">One studio, every kind of game. Behind a password, each project gets two AI assistants:
+    one for the <span class="o">developers</span> who build the game, and one for the <span class="t">business team</span> who study its market.
+    Both answer only from what they can prove.</p>
+  <div class="gem" style="left:210px"></div><div class="gem" style="left:250px"></div><div class="gem" style="right:90px"></div>
+  <div class="ball"></div>
+  <div class="ground"><div class="people"><span><b>Sarthak Monga</b> · <b>Apurv Henkare</b></span><span>Mentor: <b>Dr. Subrat Panda</b></span><span>Plaksha University</span></div></div>
+</div>
+
+<div class="inner">
+
+<!-- ======================= LEVEL 1 ======================= -->
+<section>
+  <div class="lvl"><span class="tag">LEVEL 1</span><h2>Why this matters</h2><span class="rule"></span></div>
+  <div class="why">
+    <div class="px">
+      <div class="k">The problem</div>
+      A new developer joins a team with a released game of <b>74 Lua files and ~12K lines</b>. Nobody tells them where anything lives,
+      and a general chatbot <b>invents function names</b> that don't exist.<br><br>
+      The business team has <b>790,541 player reviews</b> and can't read them by hand.
+    </div>
+    <div class="px">
+      <div class="bigq">"What if an assistant could only say what our own code and data can prove?"</div>
+      <div class="hyp"><b>Hypothesis.</b> Searching the studio's own sources, exploring like a developer, and checking every answer
+        with plain code gives answers that are <b>more correct than a general AI</b>, and that <b>refuse instead of inventing</b>.</div>
+    </div>
+    <div class="px">
+      <div class="k">Research questions</div>
+      <div class="rq">
+        <span class="id">RQ1</span><span>Can search find the right function in a 12K-line game?</span>
+        <span class="id">RQ2</span><span>Can an agent follow an answer across several files?</span>
+        <span class="id">RQ3</span><span>Can plain-code checks stop made-up names before anyone sees them?</span>
+        <span class="id">RQ4</span><span>Can new code be play-tested safely in a copy of the game?</span>
+        <span class="id">RQ5</span><span>Can every market answer be traced back to the data?</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= LEVEL 2: ARCHITECTURE ======================= -->
+<section>
+  <div class="lvl"><span class="tag">LEVEL 2</span><h2>How the studio works</h2><span class="rule"></span></div>
+
+  <div class="site">
+    <div class="node px n1"><div class="k">Start</div><h3>Front page</h3>"One studio, every kind of game." Visitors choose where to go.</div>
+    <div class="arrowh">▶</div>
+    <div class="node px n2"><div class="k">Public</div><h3>Investors panel</h3>Open to everyone: the studio's story for the people who back its games.</div>
+    <div class="arrowh">▶</div>
+    <div class="node px n3"><div class="k">Password-protected</div><h3>Projects</h3>
+      Step 1: <b>project password</b>. Step 2: <b>team password</b>.<br>
+      Each team is sealed in its own space and never sees another project.</div>
+  </div>
+  <div class="split"><span class="o">▼ developer password → DEVELOPER SIDE</span><span class="t">▼ business password → BUSINESS SIDE</span></div>
+
+  <div class="lanes">
+    <!-- ---------------- DEVELOPER SIDE ---------------- -->
+    <div class="lane dev">
+      <div class="lane-top"><div class="k">Developer side · developers only</div>
+        <h3>Inflate Code Assistant</h3>
+        <p>Ask anything about our released 2D platformer <b>Inflate</b> and its game engine, or ask it to change the game.</p></div>
+      <div class="lane-body">
+        <div class="stats">
+          <div class="stat"><b>74</b><span>Lua files</span></div>
+          <div class="stat"><b>~12K</b><span>lines of code</span></div>
+          <div class="stat"><b>15</b><span>levels</span></div>
+          <div class="stat"><b>727</b><span>function cards</span></div>
+          <div class="stat"><b>4,772</b><span>engine-doc cards</span></div>
+          <div class="stat"><b>3</b><span>agent tools</span></div>
+        </div>
+
+        <div class="stage"><div class="num">1</div><div><h4>Read the game</h4>
+          <p>Every function becomes one searchable card, with a short plain-English summary written by a local AI.
+          The engine's documentation is cut into cards too. Search uses <b>exact words + meaning</b> together.</p></div></div>
+        <div class="down">▼</div>
+        <div class="stage"><div class="num">2</div><div><h4>Plan the question</h4>
+          <p>Is it "explain", "show code" or "write code"? Does it need the <b>game code</b>, the <b>engine docs</b>, or both?</p></div></div>
+        <div class="down">▼</div>
+        <div class="stage"><div class="num">3</div><div><h4>Explore like a developer</h4>
+          <p>For code questions an AI agent searches and opens code step by step, and keeps only what the answer needs.</p>
+          <div class="tools"><div><b>search</b>find likely functions</div><div><b>read function</b>open one, even nested</div><div><b>read file</b>open a small data file</div></div></div></div>
+        <div class="down">▼</div>
+        <div class="stage"><div class="num">4</div><div><h4>Answer with sources</h4>
+          <p>Written only from what was found, with every claim cited.</p>
+          <div class="ans"><b class="eg">e.g.</b> The ball is drawn by <b>Ball:render</b> <span class="cite">[1]</span>; <b>'O'</b> in the palette means orange <span class="cite">[2]</span>.<div class="srcs"><span class="chip">[1] src/Ball.lua:500–524</span><span class="chip">[2] src/art/Palette.lua:1–60</span></div></div></div></div>
+        <div class="down">▼</div>
+        <div class="stage"><div class="num">5</div><div><h4>Check it with plain code</h4>
+          <p>Are the citations real? Is the new code valid? Does every name it uses exist in the game? One retry, otherwise:</p>
+          <div class="refuse">✗ "I couldn't answer this reliably."</div></div></div>
+        <div class="down">▼</div>
+        <div class="stage"><div class="num">6</div><div><h4>▶ Play-test it</h4>
+          <p>New code runs in a <b>safe copy</b> of the real game. If it crashes, the error goes back to the AI <b>once</b> to fix itself.</p></div></div>
+      </div>
+    </div>
+
+    <!-- ---------------- BUSINESS SIDE ---------------- -->
+    <div class="lane biz">
+      <div class="lane-top"><div class="k">Business side · business team only</div>
+        <h3>Ball-Game Market Dashboard</h3>
+        <p>What players love and hate about ball games like Bounce, Red Ball and Going Balls, and where the money is.</p></div>
+      <div class="lane-body">
+        <div class="stats">
+          <div class="stat"><b>1,702</b><span>games in stores</span></div>
+          <div class="stat"><b>754</b><span>Google Play</span></div>
+          <div class="stat"><b>561</b><span>App Store</span></div>
+          <div class="stat"><b>387</b><span>Steam</span></div>
+          <div class="stat"><b>790K</b><span>player reviews</span></div>
+          <div class="stat"><b>44</b><span>review topics</span></div>
+        </div>
+
+        <div class="stage"><div class="num">1</div><div><h4>Collect the market</h4>
+          <p>Store listings, player reviews, ratings from 30 countries, 20 years of search trends, and published sales figures, each with its source.</p></div></div>
+        <div class="down">▼</div>
+        <div class="stage"><div class="num">2</div><div><h4>Understand what players say</h4>
+          <p><b>Sentiment analysis</b> marks each review positive, neutral or negative. Reviews are then grouped into <b>topics</b>
+          (44 topics: fun, ads, difficulty, levels…) so you can see what is loved and what is hated.</p></div></div>
+        <div class="down">▼</div>
+        <div class="stage"><div class="num">3</div><div><h4>Explore the dashboard</h4>
+          <p>Interactive charts, one section at a time:</p>
+          <div class="sections"><span>Loved &amp; hated</span><span>Games</span><span>Where players are</span><span>Money</span><span>Over time</span><span>Design choices</span></div></div></div>
+        <div class="down">▼</div>
+        <div class="stage"><div class="num">4</div><div><h4>Ask the data</h4>
+          <p>Type a question. The assistant finds the matching facts, an AI agent writes the answer, and <b>every sentence is checked</b>
+          against the data. Unbacked sentences are removed.</p>
+          <div class="labels"><span class="v">Verified</span><span class="pv">Partially verified</span><span class="ne">No evidence</span></div></div></div>
+
+        <div class="finds">
+          <div class="find"><b>Fun = #1 praise</b>88K reviews · 98% positive</div>
+          <div class="find"><b>Ads = #1 complaint</b>79K reviews · 84% negative</div>
+          <div class="find"><b>"More levels!"</b>27K reviews ask for them</div>
+        </div>
+        <div class="askx"><div class="k">Try asking the data</div>
+          <div class="qs"><span>› What do players hate most about ball games?</span><span>› Which ball games earn the most on Steam?</span><span>› In which countries do players rate them best?</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rules">
+    <div class="rule-card px"><h4>📚 Own sources only</h4>No source, no answer. Every claim points to a file, a page or a data row.</div>
+    <div class="rule-card px"><h4>✔ Checked by code</h4>Plain code checks every answer, not "another AI says it's fine".</div>
+    <div class="rule-card px"><h4>🔒 Teams kept apart</h4>Developers see only the developer side; the business team only theirs.</div>
+    <div class="rule-card px"><h4>⚡ Remembered</h4>The same question again is answered from memory: instant, and free.</div>
+  </div>
+</section>
+
+<!-- ======================= LEVEL 3: A REAL RUN ======================= -->
+<section>
+  <div class="lvl"><span class="tag">LEVEL 3</span><h2>A real run on the developer side</h2><span class="rule"></span></div>
+  <div class="run">
+    <div class="story px">
+      <div class="bigq">"Make the ball colour orange."</div>
+      The colour is <b>not</b> in the ball's code. It is a grid of colour letters inside a <b>function nested in a 2,000-line art file</b>.
+      A normal one-shot search missed it.<br><br>
+      The agent followed the trail like a developer: ball → its sprite → the colour palette → the hidden grid.
+      Then the answer was checked, and the change was <b>play-tested in a copy of the game</b>.
+    </div>
+    <div class="trace px">
+      <table>
+        <tr><td class="ph"><span>PLAN</span></td><td class="call">write code · search the game code</td><td>agent on</td></tr>
+        <tr><td class="ph"><span>SEARCH</span></td><td class="call">search("ball colour")</td><td>5 likely functions</td></tr>
+        <tr><td class="ph"><span>READ</span></td><td class="call">read Ball:render</td><td>draws a sprite → <b>kept [1]</b></td></tr>
+        <tr><td class="ph"><span>READ</span></td><td class="call">read Palette.lua</td><td>'O' means orange → <b>kept [2]</b></td></tr>
+        <tr><td class="ph"><span class="o">HINT</span></td><td class="call">read Sprites.lua</td><td>too big → lists its functions</td></tr>
+        <tr><td class="ph"><span>READ</span></td><td class="call">read ballGrid</td><td>the ball's colour grid → <b>kept [3]</b></td></tr>
+        <tr><td class="ph"><span>WRITE</span></td><td class="call">answer from 3 cited cards</td><td>whole new function</td></tr>
+        <tr><td class="ph"><span>CHECK</span></td><td class="call">syntax · names · constants</td><td><span class="no">✗</span> retry → <span class="ok">✓ passed</span></td></tr>
+        <tr><td class="ph"><span class="g">PLAY</span></td><td class="call">run in a copy of the game</td><td><span class="ok">✓ ran and closed normally</span></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= LEVEL 4: RESULTS ======================= -->
+<section>
+  <div class="lvl"><span class="tag">LEVEL 4</span><h2>Results: faithfulness &amp; correctness</h2><span class="rule"></span></div>
+  <div class="hud-row">
+    <div class="hud">
+      <h3>DEVELOPER SIDE <small>TEST SET · FROZEN · RUN ONCE</small></h3>
+      <div class="meters">
+        <div class="meter"><div class="lab"><span class="tag-f c">CORRECT</span>All facts found</div>
+          <div class="val">4/6 <small>vs 1/6 plain AI</small></div><div class="bar"><i style="width:67%"></i></div>
+          <p>Questions where every expected fact was in the answer.</p></div>
+        <div class="meter"><div class="lab"><span class="tag-f f">FAITHFUL</span>Code uses only real names</div>
+          <div class="val">100% <small>plain AI: 6 fake names</small></div><div class="bar"><i class="c" style="width:100%"></i></div>
+          <p>Every code answer shown passed the name check. Plain AI used 6 names that don't exist; ours caught them and refused instead.</p></div>
+        <div class="meter"><div class="lab"><span class="tag-f c">CORRECT</span>Test answers passed</div>
+          <div class="val">6/8</div><div class="bar"><i style="width:75%"></i></div>
+          <p>8/8 understood the question type. Both misses were safe refusals, not wrong answers.</p></div>
+        <div class="meter"><div class="lab"><span class="tag-f f">FAITHFUL</span>Search finds the source</div>
+          <div class="val">0.67 <small>MRR</small></div><div class="bar"><i class="c" style="width:67%"></i></div>
+          <p>The right card is usually first or second. Summaries lifted it +0.09.</p></div>
+      </div>
+    </div>
+    <div class="hud">
+      <h3>BUSINESS SIDE <small>124 QUESTIONS · TUNE / HOLDOUT</small></h3>
+      <div class="meters">
+        <div class="meter"><div class="lab"><span class="tag-f c">CORRECT</span>Questions answered</div>
+          <div class="val">95% <small>was 76%</small></div><div class="bar"><i style="width:95%"></i></div>
+          <p>With the AI agent, compared with search alone.</p></div>
+        <div class="meter"><div class="lab"><span class="tag-f f">FAITHFUL</span>Off-topic refused</div>
+          <div class="val">100% <small>was 90%</small></div><div class="bar"><i class="c" style="width:100%"></i></div>
+          <p>Questions the data can't answer get "No evidence".</p></div>
+        <div class="meter"><div class="lab"><span class="tag-f f">FAITHFUL</span>Fully verified</div>
+          <div class="val">69% <small>was 65%</small></div><div class="bar"><i class="c" style="width:69%"></i></div>
+          <p>Answers where every sentence is backed by the data.</p></div>
+        <div class="meter"><div class="lab"><span class="tag-f c">CORRECT</span>Review mood read right</div>
+          <div class="val">82% <small>was 70%</small></div><div class="bar"><i style="width:82%"></i></div>
+          <p>Sentiment accuracy on 66K reviews of games it never saw.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><b>Faithful</b> = says only what its sources support, and refuses otherwise. <b>Correct</b> = the answer is right.
+    Developer side: 15 practice + 8 test questions, with answers written before any output was seen. Small sets: a rough signal, not a benchmark.</div>
+</section>
+
+<!-- ======================= LEVEL 5: TRAPS ======================= -->
+<section>
+  <div class="lvl"><span class="tag">LEVEL 5</span><h2>Traps that beat a normal chatbot, and how we handle them</h2><span class="rule"></span></div>
+  <div class="traps">
+    <div class="trap px"><span class="bad">Invents names</span><br><span class="fix">→ every name checked against the real game</span></div>
+    <div class="trap px"><span class="bad">Writes half a function</span><br><span class="fix">→ must write the whole function</span></div>
+    <div class="trap px"><span class="bad">Code hidden in nested functions</span><br><span class="fix">→ agent opens the parent function</span></div>
+    <div class="trap px"><span class="bad">Plain words ≠ code words</span><br><span class="fix">→ plain-English summary on every card</span></div>
+    <div class="trap px"><span class="bad">New code crashes the game</span><br><span class="fix">→ caught in the copy, fixed once</span></div>
+    <div class="trap px"><span class="bad">Game never closes</span><br><span class="fix">→ play-test has a time limit</span></div>
+    <div class="trap px"><span class="bad">Numbers the data doesn't have</span><br><span class="fix">→ that sentence is removed</span></div>
+    <div class="trap px"><span class="bad">Off-topic questions</span><br><span class="fix">→ politely refused</span></div>
+  </div>
+</section>
+
+<!-- ======================= FOOTER ======================= -->
+<div class="bottom">
+  <div class="stack px">
+    <b>Built with:</b> Python · Gemini · local AI models · hybrid search (exact words + meaning) · Lua game parsing ·
+    the LÖVE game engine · React dashboard · Streamlit<br>
+    <b>Honest limits:</b> small test sets · the developer agent makes about 9 AI calls per code question ·
+    "play-test passed" means the game didn't crash, not that it looks right · store reviews lean towards strong opinions.
+  </div>
+  <div class="closing"><div>From answers you <span class="o">have to trust</span><br>to answers that <span class="t">show their proof</span>.</div></div>
+</div>
+
+</div>
+</div>
+</body>
+</html>

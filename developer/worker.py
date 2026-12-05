@@ -5,15 +5,20 @@ It reads one JSON request per line on stdin and writes one JSON reply per line o
   {"op": "status"}                  -> {"ok": true, "key": ..., "love": ..., "changed": [...]}
   {"op": "ask", "question": "..."}  -> {"ok": true, "message": {...}}   (what app.py used to show)
   {"op": "run", "id": "..."}        -> {"ok": true, "run": {...}, "fixed": ..., "fixed_run": ..., "calls": n}
+With RUN_MODE = "browser" (config.py), run builds the game with love.js instead and the reply's
+run has a play_url: a small file server started here (only on this computer) serves play/.
 Anything else the RAG prints goes to stderr, so it can never break a reply.
 
 It only answers the GameStudio server, never a browser. Try it by hand from developer/:
   python worker.py     then type  {"op": "status"}  and press Enter.
 """
 
+import functools
+import http.server
 import json
 import secrets
 import sys
+import threading
 import time
 from collections import OrderedDict
 
@@ -32,13 +37,38 @@ def can_run(answer_type, content):
     return "```lua" in content
 
 
+class PlayFiles(http.server.SimpleHTTPRequestHandler):
+    """Serves play/ (the browser games). The engine needs the right type for .wasm."""
+    extensions_map = {".html": "text/html", ".js": "text/javascript",
+                      ".wasm": "application/wasm", ".data": "application/octet-stream"}
+
+    def log_message(self, fmt, *args):
+        pass                                          # quiet: no line per file
+
+
+def start_play_server():
+    """Start the game file server in the background. Returns None, or the error text."""
+    config.PLAY_DIR.mkdir(exist_ok=True)
+    handler = functools.partial(PlayFiles, directory=str(config.PLAY_DIR))
+    try:
+        server = http.server.ThreadingHTTPServer((config.PLAY_HOST, config.PLAY_PORT), handler)
+    except OSError as error:
+        return "The game file server couldn't start on port " + str(config.PLAY_PORT) + ": " + str(error)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return None
+
+
 class Worker:
     """ask() and run() do what app.py's chat and Run button did; the page only draws the result."""
 
-    def __init__(self, rag=None, sandbox=None, cache=None, changed_files=None):
+    def __init__(self, rag=None, sandbox=None, cache=None, changed_files=None, run_mode=None,
+                 play_server=start_play_server):
         self._rag, self._sandbox, self._cache = rag, sandbox, cache
         self._changed_files = changed_files
         self.answers = OrderedDict()           # id -> what a later Run needs
+        self.run_mode = run_mode or config.RUN_MODE
+        self._play_server = play_server        # started on the first browser run
+        self._play_server_started = False
 
     # The RAG modules load torch and the indexes, so they are imported on the first question,
     # not at start-up (status stays fast).
@@ -64,7 +94,11 @@ class Worker:
         if self._changed_files is None:
             from rebuild import changed_files
             self._changed_files = changed_files
-        return {"ok": True, "key": bool(config.GEMINI_API_KEY), "love": config.LOVE_EXE.exists(),
+        if self.run_mode == "browser":
+            love = bool(config.LOVEJS_CMD) and (config.GAME_TEMPLATE / "index.html").exists()
+        else:
+            love = config.LOVE_EXE.exists()
+        return {"ok": True, "key": bool(config.GEMINI_API_KEY), "love": love,
                 "changed": self._changed_files()}
 
     def ask(self, question):
@@ -109,6 +143,8 @@ class Worker:
         kept = self.answers.get(answer_id) if isinstance(answer_id, str) else None
         if kept is None:
             return {"ok": False, "error": "unknown_answer"}
+        if self.run_mode == "browser":
+            return {"ok": True, "run": self.play(answer_id, kept["content"]), "calls": 0}
         reply = {"ok": True, "run": self.sandbox().run_in_game(kept["content"]), "calls": 0}
         if reply["run"]["status"] != "crash":
             return reply
@@ -120,6 +156,22 @@ class Worker:
         if fixed != "":
             reply["fixed_run"] = self.sandbox().run_in_game(fixed)
         return reply
+
+    def play(self, answer_id, content):
+        """Build the new code with love.js into play/<id>/ and say where to open it.
+        (No self-repair here: a crash happens in the browser, where the game shows its own error screen.)"""
+        result = self.sandbox().build_for_browser(content, answer_id)
+        if result["status"] != "built":
+            return result
+        if not self._play_server_started:
+            problem = self._play_server()
+            if problem:
+                result["status"] = "build_failed"
+                result["message"] = problem
+                return result
+            self._play_server_started = True
+        result["play_url"] = "http://127.0.0.1:" + str(config.PLAY_PORT) + "/" + result["folder"] + "/"
+        return result
 
     def handle(self, request):
         if not isinstance(request, dict):

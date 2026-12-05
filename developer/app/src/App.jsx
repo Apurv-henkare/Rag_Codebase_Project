@@ -64,6 +64,9 @@ export default function App() {
     setApiCalls((n) => n + (reply.calls ?? 0));
     if (reply.ok) {
       update(message.id, () => ({ running: false, run: reply.run, fixed: reply.fixed, fixed_run: reply.fixed_run }));
+      // browser mode: the game was built for a browser tab. If the browser blocks the new tab,
+      // the "Open the game" link under the answer still works.
+      if (reply.run?.play_url) window.open(reply.run.play_url, "_blank", "noopener");
     } else {
       update(message.id, () => ({ running: false, runProblem: problemText(reply) }));
     }
@@ -187,7 +190,7 @@ function RunPanel({ message, onRun, busy }) {
         ▶ Run in game (a copy - your real game is not changed)
       </button>
       {message.running && (
-        <Spinner text="The game is open in its own window. Close it to come back here. If it crashes, the error is sent to Gemini for one fix, and the fixed code runs too." />
+        <Spinner text="Running the new code: the game opens in its own window (close it to come back here), or is built and opens in a new browser tab." />
       )}
       {message.runProblem && <p className="alert error" role="alert">{message.runProblem}</p>}
       {message.run && <RunResult run={message.run} />}
@@ -208,13 +211,20 @@ function RunResult({ run }) {
     <div className="run-result">
       {run.changes.length > 0 && <ul>{run.changes.map((c, i) => <li key={i}><Inline text={c} /></li>)}</ul>}
       {run.status === "ok" && <p className="alert success">✅ {run.message}</p>}
+      {run.status === "built" && (
+        <p className="alert success">
+          ✅ {run.message}{" "}
+          <a href={run.play_url} target="_blank" rel="noopener noreferrer">▶ Open the game</a>
+        </p>
+      )}
+      {run.status === "build_failed" && run.output && <CodeBlock text={run.output.slice(0, 1500)} language="text" />}
       {run.status === "crash" && (
         <>
           <p className="alert error">❌ {run.message}</p>
           <CodeBlock text={run.output.slice(0, 1500)} language="text" />
         </>
       )}
-      {run.status !== "ok" && run.status !== "crash" && <p className="alert warning">⚠️ {run.message}</p>}
+      {run.status !== "ok" && run.status !== "crash" && run.status !== "built" && <p className="alert warning">⚠️ {run.message}</p>}
     </div>
   );
 }
@@ -265,7 +275,7 @@ function IndexStatus({ status }) {
         <p className="alert success">Index up to date</p>
       )}
       {!status.love && (
-        <p className="alert info">LÖVE isn't installed where <code>config.py</code> looks (<code>LOVE_EXE</code>), so Run in game can't start the game.</p>
+        <p className="alert info">Run in game can't start the game: in <code>config.py</code>, <code>RUN_MODE</code> "window" needs LÖVE at <code>LOVE_EXE</code>, and "browser" needs love.js and <code>developer/game/</code>.</p>
       )}
     </>
   );
