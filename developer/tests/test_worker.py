@@ -53,10 +53,17 @@ class FakeSandbox:
         return {"status": status, "message": status + " message", "changes": ["replaced Ball:jump"],
                 "output": "GAME ERROR: boom" if status == "crash" else ""}
 
+    def build_for_browser(self, answer, play_id):
+        self.ran.append(answer)
+        status = self.statuses.pop(0)
+        return {"status": status, "message": status + " message", "changes": ["replaced Ball:jump"],
+                "output": "", "folder": play_id if status == "built" else ""}
 
-def make(rag=None, sandbox=None):
+
+def make(rag=None, sandbox=None, run_mode="window", play_server=lambda: None):
     return worker.Worker(rag=rag or FakeRag(), sandbox=sandbox or FakeSandbox(), cache=FakeCache,
-                         changed_files=lambda: ["game_project/src/Ball.lua"])
+                         changed_files=lambda: ["game_project/src/Ball.lua"], run_mode=run_mode,
+                         play_server=play_server)
 
 
 class Ask(unittest.TestCase):
@@ -126,6 +133,28 @@ class Run(unittest.TestCase):
         for _ in range(worker.KEEP_ANSWERS):
             w.ask("q")
         self.assertNotIn(first, w.answers)
+
+
+class Browser(unittest.TestCase):
+    def test_a_built_game_gets_an_address_and_the_server_starts_once(self):
+        started = []
+        w = make(sandbox=FakeSandbox(["built", "built"]), run_mode="browser",
+                 play_server=lambda: started.append(1))
+        m = w.ask("q")["message"]
+        first = w.run(m["id"])
+        w.run(m["id"])
+        self.assertEqual(first["run"]["play_url"], "http://127.0.0.1:" + str(worker.config.PLAY_PORT) + "/" + m["id"] + "/")
+        self.assertEqual((first["calls"], "fixed" in first, len(started)), (0, False, 1))
+
+    def test_a_failed_build_has_no_address(self):
+        w = make(sandbox=FakeSandbox(["build_failed"]), run_mode="browser")
+        reply = w.run(w.ask("q")["message"]["id"])
+        self.assertEqual((reply["run"]["status"], "play_url" in reply["run"]), ("build_failed", False))
+
+    def test_a_server_that_cannot_start_is_reported(self):
+        w = make(sandbox=FakeSandbox(["built"]), run_mode="browser", play_server=lambda: "port busy")
+        reply = w.run(w.ask("q")["message"]["id"])
+        self.assertEqual((reply["run"]["status"], reply["run"]["message"]), ("build_failed", "port busy"))
 
 
 class Protocol(unittest.TestCase):

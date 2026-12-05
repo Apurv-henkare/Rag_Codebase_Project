@@ -13,6 +13,9 @@ developer/data/chunks/
 developer/data/index/
 cache/
 
+# Browser builds made by Run in game (sandbox.build_for_browser)
+developer/play/
+
 # Old reference project (not part of this project)
 AIP_rag_reference/
 

@@ -5,6 +5,7 @@ Run "python config.py" to check that folders and the API key are found.
 """
 
 import os
+import shutil
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -69,6 +70,18 @@ MAX_SNIPPETS_SHOWN = 5     # max code snippets shown under an answer
 # ---- Run in game (Phase 8, sandbox.py) ----
 LOVE_EXE        = Path("C:/Program Files/LOVE/lovec.exe")   # lovec = the engine that also prints errors as text
 GAME_TIME_LIMIT = 120      # seconds a test game may run before it is closed (stops endless loops)
+
+# ---- Run in the browser (love.js, sandbox.build_for_browser) ----
+RUN_MODE      = "browser"                    # "browser" = build with love.js and play in a browser tab
+                                             # "window"  = open the copy with LOVE_EXE (the old way, needs a screen)
+GAME_TEMPLATE = PROJECT_DIR / "game"         # index.html + love.js + love.wasm (the engine, never changes)
+PLAY_DIR      = PROJECT_DIR / "play"         # one folder per Run: play/<answer id>/ (git-ignored)
+LOVEJS_CMD    = shutil.which("love.js.cmd") or shutil.which("love.js")   # love.js 11.4.1 (npm install -g love.js@11.4.1)
+LOVEJS_MEMORY = 31457280                     # 30 MB for the game, the same as the released web version
+BUILD_TIME_LIMIT = 120                       # seconds a love.js build may take
+KEEP_PLAY_BUILDS = 10                        # older play/ folders are deleted
+PLAY_HOST     = "127.0.0.1"                  # the small game file server listens only on this computer
+PLAY_PORT     = 8600                         # (in Docker: "0.0.0.0", and publish the port as 127.0.0.1:8600)
 
 # ---- Fixed replies ----
 NOT_FOUND    = "I couldn't find that."

@@ -7,14 +7,21 @@ The real game_project/ is never changed:
      or the time limit is hit
   4. delete the copy
 Try it: "python sandbox.py" (no API calls, two game windows open one after another).
+
+build_for_browser() does steps 1-2 the same way, then builds the copy with love.js
+into play/<id>/, so the game can be played in a browser tab instead of a window.
+Try it: "python sandbox.py browser", then open the address it prints.
 """
 
 import shutil
 import subprocess
+import sys
 import tempfile
 import textwrap
+import zipfile
 from pathlib import Path
-from config import CODE_DIR, LOVE_EXE, GAME_TIME_LIMIT
+from config import (CODE_DIR, LOVE_EXE, GAME_TIME_LIMIT, GAME_TEMPLATE, PLAY_DIR, LOVEJS_CMD,
+                    LOVEJS_MEMORY, BUILD_TIME_LIMIT, KEEP_PLAY_BUILDS)
 from code_check import get_lua_blocks, GAME, symbols
 from load_code import get_function_name
 
@@ -90,8 +97,10 @@ def find_function(lines, name):
     return None
 
 
-def make_copy():
-    """Copy the whole game to a new temporary folder and prepare it for a safe test run."""
+def make_copy(catch_crashes=True):
+    """Copy the whole game to a new temporary folder and prepare it for a safe test run.
+    catch_crashes=False keeps the game's own blue error screen (used in the browser,
+    where nobody reads the printed error)."""
     game_dir = Path(tempfile.mkdtemp(prefix="inflate_sandbox_")) / "game"
     shutil.copytree(CODE_DIR, game_dir, ignore=shutil.ignore_patterns(".git"))
 
@@ -102,8 +111,9 @@ def make_copy():
     text = text.replace("t.window.title = 'Inflate'", "t.window.title = 'Inflate (sandbox test)'")
     conf.write_text(text, encoding="utf-8")
 
-    main = game_dir / "main.lua"
-    main.write_text(CRASH_CATCHER + main.read_text(encoding="utf-8"), encoding="utf-8")
+    if catch_crashes:
+        main = game_dir / "main.lua"
+        main.write_text(CRASH_CATCHER + main.read_text(encoding="utf-8"), encoding="utf-8")
     return game_dir
 
 
@@ -172,6 +182,80 @@ def run_in_game(answer):
     return {"status": status, "message": message, "changes": changes, "output": output.strip()}
 
 
+def zip_game(game_dir, love_file):
+    """Zip the game folder into a .love file (main.lua at the top, '/' in every path)."""
+    with zipfile.ZipFile(love_file, "w", zipfile.ZIP_DEFLATED) as zf:
+        for path in sorted(game_dir.rglob("*")):
+            if path.is_file():
+                zf.write(path, path.relative_to(game_dir).as_posix())
+
+
+def clean_old_builds():
+    """Keep only the newest KEEP_PLAY_BUILDS folders in play/."""
+    folders = []
+    for path in PLAY_DIR.iterdir():
+        if path.is_dir():
+            folders.append(path)
+    folders.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    for old in folders[KEEP_PLAY_BUILDS:]:
+        shutil.rmtree(old, ignore_errors=True)
+
+
+def build_for_browser(answer, play_id):
+    """Steps 1-2 as run_in_game, then build the copy with love.js into play/<play_id>/.
+    Returns a dict: status ('built', 'nothing' or 'build_failed'), message, changes, output, folder."""
+    result = {"status": "build_failed", "message": "", "changes": [], "output": "", "folder": ""}
+    if not LOVEJS_CMD:
+        result["message"] = "love.js isn't installed (npm install -g love.js@11.4.1), so the game can't be built."
+        return result
+    if not (GAME_TEMPLATE / "index.html").exists():
+        result["message"] = "The game page template is missing: developer/game/index.html, love.js, love.wasm."
+        return result
+
+    game_dir = make_copy(catch_crashes=False)
+    work_dir = game_dir.parent
+    try:
+        result["changes"] = patch_copy(game_dir, answer)
+        if not result["changes"]:
+            result["status"] = "nothing"
+            result["message"] = "No function found in the answer to run."
+            return result
+
+        love_file = work_dir / "game.love"
+        build_dir = work_dir / "build"
+        zip_game(game_dir, love_file)
+        try:
+            done = subprocess.run([LOVEJS_CMD, "-c", "-t", "Inflate", "-m", str(LOVEJS_MEMORY),
+                                   str(love_file), str(build_dir)],
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                  timeout=BUILD_TIME_LIMIT)
+        except subprocess.TimeoutExpired:
+            result["message"] = "The love.js build took longer than " + str(BUILD_TIME_LIMIT) + " s."
+            return result
+        if done.returncode != 0 or not (build_dir / "game.data").exists():
+            result["message"] = "The love.js build failed."
+            result["output"] = (done.stdout + done.stderr).strip()
+            return result
+
+        # play/<id>/ = the page and engine (never change) + this build's game files
+        folder = PLAY_DIR / play_id
+        PLAY_DIR.mkdir(exist_ok=True)
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir()
+        for name in ["index.html", "love.js", "love.wasm"]:
+            shutil.copy(GAME_TEMPLATE / name, folder / name)
+        for name in ["game.data", "game.js"]:
+            shutil.copy(build_dir / name, folder / name)
+        clean_old_builds()
+
+        result["status"] = "built"
+        result["message"] = "The game was built with the new code. It opens in a new browser tab."
+        result["folder"] = play_id
+        return result
+    finally:
+        shutil.rmtree(work_dir, ignore_errors=True)     # throw the copy and the build away
+
+
 # ---- Try it: "python sandbox.py" (no API calls) ----
 if __name__ == "__main__":
     jump_higher = """```lua
@@ -194,6 +278,18 @@ function Ball:jump()
     self:changeState('air')
 end
 ```"""
+    # "python sandbox.py browser": build the jump-higher test for the browser (no window)
+    if len(sys.argv) > 1 and sys.argv[1] == "browser":
+        result = build_for_browser(jump_higher, "test")
+        print("status: ", result["status"])
+        print("message:", result["message"])
+        print("changes:", result["changes"])
+        if result["output"]:
+            print("output: ", result["output"][:500])
+        if result["status"] == "built":
+            print("\nTo play it:  python -m http.server 8600 -d play   then open  http://localhost:8600/test/")
+        sys.exit()
+
     tests = [("jump 1.5x higher: start a level, jump, then close the window", jump_higher),
              ("typo: start a level and jump, the game should crash", typo_crash)]
     for title, answer in tests:
