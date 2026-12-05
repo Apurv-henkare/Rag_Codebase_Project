@@ -401,9 +401,11 @@ function maxSingle(entW) {
   return [...byType.values()].reduce((a, b) => a + b, 0) || 1;
 }
 
-// verbs that ask about opinions ("do players find X relaxing?", "what do they think about Y?"): no card contains
-// them, so the evidence gate does not require them. They still count for ranking.
-const ASK_VERBS = new Set(tokenize("find finds feel feels think thinks talk talks mention mentions consider considers"));
+// words that ask about opinions ("do players find X relaxing?", "what do they think about Y?", "is X worth
+// playing?", "would players recommend X?"): a game's cards don't contain them, so the evidence gate does not
+// require them. They still count for ranking.
+const ASK_VERBS = new Set(tokenize("find finds feel feels think thinks talk talks mention mentions consider considers "
+  + "worth worthwhile recommend recommends recommended enjoy enjoys good overrated underrated opinion opinions general overall"));
 
 // tokens of a passage without the quoted store-description excerpt (marketing text is not evidence of coverage)
 export function coreTokenSet(chunk) {
