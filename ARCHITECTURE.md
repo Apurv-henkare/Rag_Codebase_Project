@@ -9,11 +9,20 @@ flowchart TD
     FRONT["Front page<br/>gamestudio/index.html"]
     FRONT --> INV["Investors panel<br/>(public, to be designed)"]
     FRONT --> PROJ["Projects panel<br/>project password, then team password"]
-    PROJ --> DEV["Developer side<br/>game code and dev tools"]
+    PROJ --> DEV["Developer side<br/>Inflate Code Assistant"]
     PROJ --> BIZ["Business side<br/>market dashboard + Ask the data"]
 
-    DEV -. "today: still at the repo root,<br/>moves in later" .- GP["game_project<br/>Inflate game + Inflate RAG assistant"]
+    DEV --- D["developer/<br/>Inflate game + RAG → React chat page"]
     BIZ --- B["business/<br/>data → HPC models → React dashboard"]
+```
+
+```
+Rag_Codebase_Project/
+├── gamestudio/    the website and its server (front page, Investors, Projects sign-in)
+├── business/      the business side: data → HPC models → React dashboard
+├── developer/     the developer side: Inflate (game_project/), the RAG, its React page (app/)
+├── docs/          GameStudio design notes
+└── .env           the one Gemini key both sides use (git-ignored)
 ```
 
 The repository has two sections, and each will get its own CI pipeline:
@@ -21,7 +30,7 @@ The repository has two sections, and each will get its own CI pipeline:
 | Section | Folders | What it is |
 |---|---|---|
 | **GameStudio** | `gamestudio/` + `business/` | The website: the front page, the Investors panel, and the Projects panel with its developer and business sides. |
-| **game_project** | `game_project/` + every file at the repo root | **Inflate**, a LÖVE 11.3 platformer in Lua, and the **Inflate RAG assistant** that answers questions about its code. It will later move into GameStudio's developer side. |
+| **Developer** | `developer/` | **Inflate**, a LÖVE 11.3 platformer in Lua, and the **Inflate Code Assistant**, a RAG that answers questions about its code. Opened from GameStudio's developer side. |
 
 ## 1. Front page
 
@@ -53,9 +62,9 @@ flowchart LR
 - `server/manage.py` adds, lists and removes projects: `python gamestudio/server/manage.py demo` makes two demo projects.
 - Sessions are HttpOnly, SameSite=Strict cookies. Wrong passwords lock out after a few tries.
 
-### 3a. Developer side
+### 3a. Developer side = `developer/`
 
-A placeholder today. This is where game_project, the Inflate game and its RAG assistant, will live.
+The server serves `developer/app/dist/` (the React chat page) to developer teams only. Questions go to `/workspace/developer/ask`, and the server passes them to `developer/worker.py`. That worker runs the RAG and stays running, so the index loads once. Section 4 has the details, and `developer/README.md` has the set-up.
 
 ### 3b. Business side = `business/`
 
@@ -72,15 +81,18 @@ flowchart LR
 
 The server serves `business/dashboard/dist/` to business teams only. When someone asks a question, `server/agent.py` runs `business/dashboard/src/rag/agent/cli.mjs` with Node. That program calls Gemini, and every statement in the answer is checked against its sources.
 
-## 4. game_project (moves to the developer side later)
+## 4. Inside `developer/`
 
 ```mermaid
 flowchart LR
-    GAME["game_project/<br/>Inflate (Lua, LÖVE 11.3)"] --> IDX["rebuild.py<br/>code chunks + LÖVE doc chunks<br/>→ FAISS + BM25 index"]
+    GAME["game_project/<br/>Inflate (Lua, LÖVE 11.3)"] --> IDX["rebuild.py<br/>code chunks + LÖVE doc chunks<br/>→ FAISS + BM25 index (data/)"]
     DOCS["documents/<br/>LÖVE wiki PDFs"] --> IDX
-    IDX --> APP["app.py (Streamlit)<br/>question → plan → search or agent<br/>→ Gemini answer → Python checks"]
-    APP -->|"Run in game"| SB["sandbox.py<br/>runs a patched copy of the game"]
-    EV["eval/, eval_*.py, checks/"] --> APP
+    PAGE["app/ (React)<br/>chat, sources, snippets,<br/>Run in game, session numbers"] -->|"/workspace/developer/ask, /run"| SRV["GameStudio server<br/>rag_worker.py"]
+    SRV -->|"one JSON line"| W["worker.py<br/>(kept running)"]
+    IDX --> RAG
+    W --> RAG["rag.py<br/>question → plan → search or agent<br/>→ Gemini answer → Python checks"]
+    W -->|"Run in game"| SB["sandbox.py<br/>runs a patched copy of the game"]
+    EV["eval/, eval_*.py, checks/"] --> RAG
 ```
 
 - **Inflate:** `main.lua` loads `src/Dependencies.lua`, which loads everything else: the art and sound (generated in code), the world, the game states, the ball and enemy states, and 15 levels.
@@ -94,7 +106,7 @@ flowchart LR
 | Pipeline | Runs when this changes | Commands |
 |---|---|---|
 | **GameStudio** | `gamestudio/**`, `business/**` | `python -m unittest discover -s gamestudio/server/tests` · `node --test "gamestudio/test/*.test.cjs"` · in `business/dashboard`: `npm ci`, `npm run agent:test`, `npm run eval:test`, `npm run build` |
-| **game_project** | `game_project/**`, `documents/**`, root files | Lua lint + a `.love` build · `python checks/check_lua_parse.py` · `python rebuild.py` |
+| **Developer** | `developer/**` | Lua lint + a `.love` build · in `developer/`: `python -m unittest discover -s tests`, `python -m checks.check_lua_parse`, `python rebuild.py` · in `developer/app`: `npm ci`, `npm test`, `npm run build` |
 | Manual only | when you press the button | The evals that call Gemini: `npm run eval`, `eval_search.py`, `eval_answers.py` |
 
 ## 6. Secret and generated files (git ignores them)
@@ -103,5 +115,5 @@ flowchart LR
 |---|---|
 | `.env`, `business/.env` | You: the Gemini key |
 | `gamestudio/server/data/` | `manage.py` |
-| `business/dashboard/dist/`, `node_modules/` | `npm install`, `npm run build` |
-| `data/`, `cache/` | The RAG index build and its answer cache |
+| `business/dashboard/dist/`, `developer/app/dist/`, `node_modules/` | `npm install`, `npm run build` |
+| `developer/data/`, `developer/cache/`, `developer/.venv/` | The RAG index build, its answer cache, and its Python packages |

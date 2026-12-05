@@ -24,6 +24,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import agent as agent_module
 import pages
+import rag_worker
 
 ITERATIONS = 240_000
 MIN_LENGTH = 8
@@ -37,6 +38,7 @@ MAX_ASK_BYTES = 16384
 ASK_LIMIT = 30  # questions to the agent per session...
 ASK_WINDOW = 600  # ...in this many seconds
 ASK_FAILURE = {"busy": 503, "unavailable": 503, "timeout": 504, "bad_input": 400}  # anything else: 502
+DEV_FAILURE = {"busy": 503, "unavailable": 503, "timeout": 504, "bad_input": 400, "unknown_answer": 404}
 
 # The landing page's own files: the only things served as plain files.
 PUBLIC = {"index.html", "styles.css", "covers.js", "main.js", "gate.css", "assets"}
@@ -289,16 +291,22 @@ def safe_file(root, parts):
 
 class App:
     """site: the landing page folder. dashboard: the built product dashboard (a folder with index.html), or None.
-    agent: answers the dashboard's questions (agent.Agent), or None."""
+    agent: answers the dashboard's questions (agent.Agent), or None.
+    developer_app: the built developer code assistant (a folder with index.html), or None.
+    worker: the code assistant's RAG worker (rag_worker.RagWorker), or None."""
 
-    def __init__(self, site, store, now=time.time, log=False, dashboard=None, agent=None):
+    def __init__(self, site, store, now=time.time, log=False, dashboard=None, agent=None,
+                 developer_app=None, worker=None):
         self.site = Path(site).resolve()
         self.dashboard = Path(dashboard) if dashboard else None
+        self.developer_app = Path(developer_app) if developer_app else None
         self.store = store
         self.sessions = Sessions(now=now)
         self.limiter = Limiter(now=now)
         self.quota = Quota(now=now)
+        self.dev_quota = Quota(now=now)
         self.agent = agent
+        self.worker = worker
         self.log = log
 
 
@@ -327,11 +335,21 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect("/workspace/dashboard/")
         if parts.path.startswith("/workspace/dashboard/"):
             return self.dashboard_file(parts.path[len("/workspace/dashboard/"):])
+        if parts.path == "/workspace/developer/status":
+            return self.dev_status()
+        if parts.path == "/workspace/developer":
+            return self.redirect("/workspace/developer/")
+        if parts.path.startswith("/workspace/developer/"):
+            return self.developer_file(parts.path[len("/workspace/developer/"):])
         return self.static(parts.path)
 
     def do_POST(self):
         if urlsplit(self.path).path == "/workspace/ask":
             return self.ask()
+        if urlsplit(self.path).path == "/workspace/developer/ask":
+            return self.dev_ask()
+        if urlsplit(self.path).path == "/workspace/developer/run":
+            return self.dev_run()
         route = {
             "/projects/enter": self.enter,
             "/projects/role": self.choose_team,
@@ -395,25 +413,38 @@ class Handler(BaseHTTPRequestHandler):
         name = self.app.store.get(session["project"])["name"]
         if session["role"] == "product" and self.dashboard_built():
             return self.page(pages.product_dashboard(name))
-        self.page(pages.workspace(name, session["role"], dashboard_missing=session["role"] == "product"))
+        if session["role"] == "developer" and self.developer_built():
+            return self.page(pages.developer_app(name))
+        self.page(pages.workspace(name, session["role"], missing=True))
 
     def dashboard_built(self):
         return self.app.dashboard is not None and (self.app.dashboard / "index.html").is_file()
 
+    def developer_built(self):
+        return self.app.developer_app is not None and (self.app.developer_app / "index.html").is_file()
+
     def dashboard_file(self, rel):
         """The product dashboard's files, for product sessions only."""
+        self.team_file(rel, "product", self.app.dashboard if self.dashboard_built() else None)
+
+    def developer_file(self, rel):
+        """The developer code assistant's files, for developer sessions only."""
+        self.team_file(rel, "developer", self.app.developer_app if self.developer_built() else None)
+
+    def team_file(self, rel, role, root):
+        """A file of one team's built app (root, or None when it isn't built), for that team's sessions only."""
         _, session = self.current()
         if not session:
             return self.redirect("/projects.html")
         if not session["role"]:
             return self.redirect("/projects/role")
-        if session["role"] != "product":
+        if session["role"] != role:
             return self.redirect("/workspace")
         try:
             rel = unquote(rel, errors="strict")
         except UnicodeDecodeError:
             return self.not_found()
-        file = safe_file(self.app.dashboard, rel.split("/") if rel else ["index.html"]) if self.dashboard_built() else None
+        file = safe_file(root, rel.split("/") if rel else ["index.html"]) if root else None
         if not file:
             return self.not_found()
         self.send_file(file, cache="no-store", frames="SAMEORIGIN")
@@ -421,11 +452,36 @@ class Handler(BaseHTTPRequestHandler):
     # ----- the dashboard's questions -----
     def product_session(self):
         """(token, session) for a signed-in product session, else answers 403 and returns None."""
+        return self.team_session("product")
+
+    def team_session(self, role):
+        """(token, session) for a signed-in session of this team, else answers 403 and returns None."""
         token, session = self.current()
-        if not session or session["role"] != "product":
+        if not session or session["role"] != role:
             self.json({"ok": False, "error": "not_allowed"}, 403)
             return None
         return token, session
+
+    def json_request(self):
+        """The JSON object posted from this site, or None after answering 403, 415, 413 or 400."""
+        origin = self.headers.get("Origin")
+        if origin and origin not in (f"http://{self.headers.get('Host')}", f"https://{self.headers.get('Host')}"):
+            self.json({"ok": False, "error": "not_allowed"}, 403)
+            return None
+        if not self.headers.get("Content-Type", "").startswith("application/json"):
+            self.json({"ok": False, "error": "not_json"}, 415)
+            return None
+        body = self.read_body(MAX_ASK_BYTES)
+        if body is None:
+            return None
+        try:
+            data = json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            data = None
+        if not isinstance(data, dict):
+            self.json({"ok": False, "error": "bad_input"}, 400)
+            return None
+        return data
 
     def ask_status(self):
         if self.product_session():
@@ -435,20 +491,9 @@ class Handler(BaseHTTPRequestHandler):
         signed_in = self.product_session()
         if not signed_in:
             return
-        origin = self.headers.get("Origin")
-        if origin and origin not in (f"http://{self.headers.get('Host')}", f"https://{self.headers.get('Host')}"):
-            return self.json({"ok": False, "error": "not_allowed"}, 403)
-        if not self.headers.get("Content-Type", "").startswith("application/json"):
-            return self.json({"ok": False, "error": "not_json"}, 415)
-        body = self.read_body(MAX_ASK_BYTES)
-        if body is None:
+        data = self.json_request()
+        if data is None:
             return
-        try:
-            data = json.loads(body.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
-            data = None
-        if not isinstance(data, dict):
-            return self.json({"ok": False, "error": "bad_input"}, 400)
         if not self.app.agent or not self.app.agent.status()["agent"]:
             return self.json({"ok": False, "error": "unavailable"}, 503)
         if not self.app.quota.take(signed_in[0]):
@@ -461,6 +506,37 @@ class Handler(BaseHTTPRequestHandler):
         if reply.get("ok"):
             return self.json(reply)
         self.json(reply, ASK_FAILURE.get(reply.get("error"), 502))
+
+    # ----- the developer code assistant -----
+    def dev_status(self):
+        if self.team_session("developer"):
+            self.json(self.app.worker.status() if self.app.worker else {"worker": False, "error": "unavailable"})
+
+    def dev_ask(self):
+        self.dev_request(lambda data: self.app.worker.ask(data.get("question")))
+
+    def dev_run(self):
+        self.dev_request(lambda data: self.app.worker.run(data.get("id")))
+
+    def dev_request(self, send):
+        """Check the session, the request and the quota, pass it to the worker, and return its reply."""
+        signed_in = self.team_session("developer")
+        if not signed_in:
+            return
+        data = self.json_request()
+        if data is None:
+            return
+        if not self.app.worker or self.app.worker.command is None:
+            return self.json({"ok": False, "error": "unavailable"}, 503)
+        if not self.app.dev_quota.take(signed_in[0]):
+            return self.json({"ok": False, "error": "too_many"}, 429)
+        try:
+            reply = send(data)
+        except rag_worker.WorkerError as e:
+            return self.json({"ok": False, "error": e.code}, DEV_FAILURE.get(e.code, 502))
+        if reply.get("ok"):
+            return self.json(reply)
+        self.json(reply, DEV_FAILURE.get(reply.get("error"), 502))
 
     def sign_out(self, _password):
         token, _ = self.current()

@@ -182,7 +182,7 @@ Usually **2 AI calls** per question (1 for off-topic); a repeated question costs
 | Citation | 📄 `src/Ball.lua:244-277` | 📘 `02-types-1of2.pdf p.412` |
 
 **Main tech:** Python, LangChain, Pydantic, Gemini, HuggingFace embeddings (all-MiniLM-L6-v2), FAISS,
-BM25, luaparser, PyMuPDF, SQLite (cache), Streamlit.
+BM25, luaparser, PyMuPDF, SQLite (cache), and a React chat page in the GameStudio developer space (it was Streamlit until 2026-12-05).
 
 ---
 

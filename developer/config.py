@@ -20,7 +20,9 @@ CACHE_DIR   = PROJECT_DIR / "cache"          # SQLite cache (step 0.5)
 
 SKIP_PDFS = ["injection.pdf", "vv2.pdf"]     # PDFs in documents/ that are not Love2D docs
 # ---- Secret key (read from .env, never written in code) ----
-load_dotenv(PROJECT_DIR / ".env")
+REPO_DIR = PROJECT_DIR.parent                # the repo root: GameStudio and the developer side share its .env
+load_dotenv(PROJECT_DIR / ".env")            # developer/.env, if you keep a separate one (it wins)
+load_dotenv(REPO_DIR / ".env")               # otherwise the shared .env at the repo root
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 # ---- Models ----

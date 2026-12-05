@@ -21,7 +21,7 @@ luaparser==4.2.0                   # parse Lua code into an AST (code chunking +
 # ---- Config ----
 python-dotenv==1.2.4               # read GEMINI_API_KEY from .env
 
-# ---- App (Phase 7) ----
-streamlit==1.67.0                  # chat web page
+# ---- App ----
+# The chat page is React (developer/app), served by the GameStudio server: no Python package needed.
 
 # Tested with Python 3.14.6 on Windows.

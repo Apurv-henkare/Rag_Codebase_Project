@@ -9,8 +9,8 @@ __pycache__/
 *.pyc
 
 # Generated data (rebuilt by our scripts)
-data/chunks/
-data/index/
+developer/data/chunks/
+developer/data/index/
 cache/
 
 # Old reference project (not part of this project)

@@ -1,0 +1,122 @@
+/* The colours and sizes of the old Streamlit page (.streamlit/config.toml and app.py's CSS). */
+:root {
+  --primary: #ff7a59;            /* balloon orange: buttons, links, the chat box border */
+  --bg: #14171f;                 /* the page */
+  --panel: #1e2330;              /* sidebar, code boxes, expanders, chat input */
+  --text: #e8eaf0;
+  --muted: #a3a8b8;
+  --line: #2c3344;
+  --success: #3fb27f;
+  --warning: #e8b04b;
+  --error: #ff6b6b;
+  --info: #5aa9e6;
+  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  color-scheme: dark;
+  font-size: 18px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font-family: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif; line-height: 1.6; }
+a { color: var(--primary); }
+code { font-family: var(--mono); font-size: 1rem; background: var(--panel); padding: 0.05em 0.35em; border-radius: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
+
+/* ----- sidebar ----- */
+.sidebar { background: var(--panel); padding: 2rem 1.25rem; border-right: 1px solid var(--line); }
+.sidebar h2 { font-size: 1.35rem; margin: 0 0 0.5rem; }
+.sidebar h3 { font-size: 1.15rem; margin: 1.5rem 0 0.5rem; }
+.sidebar > p { margin: 0 0 1rem; }
+.metrics { margin: 0; }
+.metric { margin: 0 0 0.75rem; }
+.metric dt { font-size: 1.05rem; color: var(--muted); }
+.metric dd { margin: 0; font-size: 2.2rem; line-height: 1.2; }
+.clear { width: 100%; padding: 0.6rem 1rem; margin-top: 0.75rem; background: transparent;
+  border: 1px solid var(--line); border-radius: 8px; font-size: 1.05rem; }
+.clear:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+
+/* ----- chat ----- */
+.chat { width: 100%; max-width: 1150px; margin: 0 auto; padding: 2rem 2rem 8rem; }
+.intro h1 { font-size: 2.6rem; margin: 0 0 0.5rem; line-height: 1.2; }
+.intro p, .md p, .md li, .bubble li { font-size: 1.15rem; line-height: 1.7; }
+.examples .example-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.examples button { padding: 0.6rem 1rem; font-size: 1.05rem; background: transparent; text-align: center;
+  border: 1px solid var(--line); border-radius: 8px; }
+.examples button:hover { border-color: var(--primary); color: var(--primary); }
+
+.messages { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+.message { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.75rem; padding: 1rem 0; }
+.message.user .bubble { background: var(--panel); border-radius: 10px; padding: 0.1rem 1rem; }
+.avatar { width: 2.25rem; height: 2.25rem; border-radius: 8px; background: var(--panel);
+  display: grid; place-items: center; font-size: 1.2rem; }
+.bubble { min-width: 0; }
+.md > :first-child { margin-top: 0.25rem; }
+.md-heading { margin: 1.2rem 0 0.5rem; line-height: 1.3; }
+.md-list .nested { list-style-type: circle; }
+.md-list .nested.ordered { list-style-type: lower-alpha; }
+blockquote { margin: 0.75rem 0; padding-left: 1rem; border-left: 3px solid var(--line); color: var(--muted); }
+.md-table { overflow-x: auto; margin: 0.75rem 0; }
+.md-table table { border-collapse: collapse; }
+.md-table th, .md-table td { border: 1px solid var(--line); padding: 0.35rem 0.7rem; text-align: left; }
+
+.code { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; margin: 0.75rem 0;
+  white-space: pre-wrap; word-break: break-word; overflow-x: auto; }
+.code code { background: none; padding: 0; }
+
+.block { margin: 0.9rem 0 0.25rem; }
+.block p { margin: 0 0 0.25rem; }
+.block ul { margin: 0; }
+.expander { border: 1px solid var(--line); border-radius: 8px; margin: 0.5rem 0; background: var(--bg); }
+.expander summary { padding: 0.55rem 0.9rem; cursor: pointer; }
+.expander summary:hover { color: var(--primary); }
+.expander-body { padding: 0 0.9rem 0.6rem; }
+.expander-body .code { margin-top: 0; }
+.steps code { font-size: 0.95rem; }
+.caption { color: var(--muted); font-size: 1rem; margin: 0.75rem 0 0; }
+
+.run { margin-top: 1rem; }
+.run-button { width: 100%; padding: 0.6rem 1rem; font-size: 1.05rem; border-radius: 8px;
+  background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+.run-button:hover:not(:disabled) { background: var(--primary); color: var(--bg); }
+.run-result ul { margin: 0.75rem 0 0; }
+.repair h3 { margin: 1.5rem 0 0.5rem; }
+
+.alert { border-radius: 8px; padding: 0.7rem 0.9rem; margin: 0.6rem 0; font-size: 1rem; }
+.alert.success { background: rgba(63, 178, 127, 0.15); color: #8fe0b8; }
+.alert.warning { background: rgba(232, 176, 75, 0.15); color: #f3d08d; }
+.alert.error { background: rgba(255, 107, 107, 0.15); color: #ffb3b3; }
+.alert.info { background: rgba(90, 169, 230, 0.15); color: #a9d3f5; }
+.alert .expander { margin-top: 0.6rem; background: transparent; }
+.alert ul { margin: 0; }
+
+.spinner { display: flex; align-items: center; gap: 0.7rem; color: var(--muted); margin: 0.3rem 0; }
+.spinner .dot { width: 1rem; height: 1rem; flex: none; border-radius: 50%; border: 2px solid var(--line);
+  border-top-color: var(--primary); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner .dot { animation: none; border-color: var(--primary); } }
+
+/* the chat box stays at the bottom, like st.chat_input */
+.composer { position: fixed; bottom: 0; left: 300px; right: 0; padding: 1rem 2rem 1.5rem;
+  background: linear-gradient(to top, var(--bg) 70%, transparent); display: flex; justify-content: center; }
+.composer textarea { flex: 1; max-width: calc(1150px - 4rem); min-height: 3.2rem; max-height: 12rem; resize: vertical;
+  font: inherit; font-size: 1.15rem; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px 0 0 10px; padding: 0.75rem 1rem; }
+.composer textarea:focus { border-color: var(--primary); outline: none; }
+.composer button { width: 3.4rem; border: 1px solid var(--line); border-left: 0; border-radius: 0 10px 10px 0;
+  background: var(--panel); color: var(--primary); font-size: 1.2rem; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--line); padding: 1.25rem 16px; }
+  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+  .metric dd { font-size: 1.6rem; }
+  .chat { padding: 1.25rem 16px 8rem; }
+  .intro h1 { font-size: 1.9rem; }
+  .examples .example-row { grid-template-columns: 1fr; }
+  .composer { left: 0; padding: 0.75rem 16px 1rem; }
+}
