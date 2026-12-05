@@ -153,5 +153,23 @@
    "question": "hi, what can you do?",
    "expected_type": "help", "search_in": "code",
    "gold": [],
-   "expected_answer": "HELP_TEXT"}
+   "expected_answer": "HELP_TEXT"},
+
+  {"id": "v1", "split": "dev", "category": "write_code",
+   "question": "Make the ball colour orange.",
+   "expected_type": "write_code", "search_in": "code",
+   "gold": [{"file": "src/art/Sprites.lua", "lines": [1951, 2015]}],
+   "must_use": ["'O'"]},
+
+  {"id": "v2", "split": "dev", "category": "code",
+   "question": "What options are on the menu screen?",
+   "expected_type": "explain", "search_in": "code",
+   "gold": [{"file": "src/states/game/StartState.lua", "lines": [15, 42]}],
+   "must_mention": ["PLAY", "LEVEL SELECT", "QUIT"]},
+
+  {"id": "v3", "split": "dev", "category": "code",
+   "question": "What can the player choose after pausing the game?",
+   "expected_type": "explain", "search_in": "code",
+   "gold": [{"file": "src/states/game/PauseState.lua", "lines": [12, 27]}],
+   "must_mention": ["RESUME", "RESTART", "QUIT TO TITLE"]}
 ]

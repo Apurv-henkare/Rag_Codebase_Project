@@ -41,6 +41,25 @@ TOP_K_PER_SOURCE = 3       # chunks from EACH index when search_in = "both"
 SEARCH_CANDIDATES = 20     # how many chunks FAISS and BM25 each return before the RRF merge
 RRF_K            = 60      # RRF formula: score = 1 / (60 + rank)
 
+# ---- Chunk summaries (Phase 8, summarize.py) ----
+USE_SUMMARIES = True                     # False = search code chunks without summaries (the old way)
+SUMMARY_MODEL = "qwen3.5:4b"             # local model through Ollama (free, no API calls)
+SUMMARY_KINDS = ["method", "function"]   # only these chunks get a summary
+
+# ---- Agentic search (Phase 9, agent.py) ----
+USE_AGENT           = True           # False = only the normal one-pass search (the old way)
+AGENT_MODE          = "always"       # "always"   = every code question is searched by the agent
+                                     # "fallback" = the agent runs only when the normal code answer fails
+                                     #              (uses far fewer API calls)
+AGENT_MODEL         = "gemini-3.5-flash"   # one step up from Flash-Lite, only for the agent (llama3.1:8b and qwen 4b were too weak)
+                                     # explores the code. A "gemini-..." name = Gemini API (cached);
+                                     # any other name, e.g. "qwen3.5:4b" = local model through Ollama (free,
+                                     # but too weak in the first test: picked wrong functions, stopped early)
+AGENT_CONTEXT       = 16384          # tokens the local model can read at once (Ollama's default is too small)
+MAX_AGENT_STEPS     = 7              # rounds of tool use before the agent is stopped (a safety cap; an estimate)
+MAX_AGENT_SOURCES   = 5              # chunks the agent may keep (same as TOP_K, so the eval is fair)
+MAX_READ_FILE_LINES = 120            # read_file only opens small files
+
 # ---- Answer checks (Phase 4-5) ----
 MAX_RETRIES        = 1     # if Python checks fail, ask the LLM once more, then give up
 MAX_SNIPPETS_SHOWN = 5     # max code snippets shown under an answer

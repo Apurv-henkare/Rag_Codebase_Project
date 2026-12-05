@@ -43,7 +43,7 @@ def load_source(source):
 
     tokenized = []
     for chunk in chunks:
-        tokenized.append(tokenize(chunk["text"]))
+        tokenized.append(tokenize(chunk["search_text"]))    # text (+ summary, Phase 8)
     bm25 = BM25Okapi(tokenized)
 
     return {"chunks": chunks, "faiss": index, "bm25": bm25}

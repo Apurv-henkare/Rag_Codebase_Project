@@ -122,7 +122,9 @@ def check_code(answer):
         try:
             tree = ast.parse(code)
         except Exception as error:
-            problems.append("Lua syntax error: " + str(error)[:200])
+            problems.append("The new code is not valid Lua (" + str(error)[:150] + "). "
+                            "Write the WHOLE function, every line from 'function' to 'end'. "
+                            "Do not write only the changed part, and do not use '...' to skip lines.")
             has_function = True                          # syntax error already reported
             continue
         for node in ast.walk(tree):
@@ -162,6 +164,13 @@ def check_code(answer):
                 continue
             if name in GAME:
                 uses.append(name + " → " + GAME[name])
+                continue
+            field = ""                                   # e.g. BALL_SPIN_FRAMES in Sprites.BALL_SPIN_FRAMES
+            for real in GAME:
+                if real.endswith("." + name):
+                    field = real
+            if field != "":
+                uses.append(field + " → " + GAME[field])
             else:
                 problems.append("Constant `" + name + "` does not exist in the game.")
 

@@ -4,7 +4,8 @@ import json
 import faiss
 import numpy as np
 from langchain_huggingface import HuggingFaceEmbeddings
-from config import CHUNKS_DIR, INDEX_DIR, EMBEDDING_MODEL
+from config import CHUNKS_DIR, INDEX_DIR, EMBEDDING_MODEL, USE_SUMMARIES
+from summarize import load_summaries, text_key
 
 
 def get_embedder():
@@ -14,9 +15,23 @@ def get_embedder():
 
 
 def load_chunks(source):
-    """Read code_chunks.json or docs_chunks.json."""
+    """Read code_chunks.json or docs_chunks.json.
+    Each chunk also gets a 'search_text' for FAISS + BM25: the text, with the chunk's
+    summary as a second line if USE_SUMMARIES is on (Phase 8). Gemini still reads 'text'."""
     path = CHUNKS_DIR / (source + "_chunks.json")
-    return json.loads(path.read_text(encoding="utf-8"))
+    chunks = json.loads(path.read_text(encoding="utf-8"))
+
+    summaries = {}
+    if source == "code" and USE_SUMMARIES:
+        summaries = load_summaries()
+
+    for chunk in chunks:
+        chunk["search_text"] = chunk["text"]
+        key = text_key(chunk["text"])
+        if key in summaries:
+            header, rest = chunk["text"].split("\n", 1)     # 'src/Ball.lua - Ball:jump', code
+            chunk["search_text"] = header + "\nSummary: " + summaries[key] + "\n" + rest
+    return chunks
 
 
 def build_faiss(source, embedder):
@@ -24,7 +39,7 @@ def build_faiss(source, embedder):
     chunks = load_chunks(source)
     texts = []
     for chunk in chunks:
-        texts.append(chunk["text"])
+        texts.append(chunk["search_text"])                # text (+ summary, Phase 8)
 
     vectors = embedder.embed_documents(texts)             # list of 384-number lists
     vectors = np.array(vectors, dtype="float32")          # FAISS needs a float32 array

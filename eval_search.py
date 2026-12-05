@@ -3,9 +3,11 @@
 import json
 from search import search
 from planner import make_plan
+from agent import explore
 from config import EVAL_DIR
 
 USE_PLANNER = True    # True = search with the question AND the planner's search_query, False = question only
+USE_AGENT   = False   # True = code questions are searched by the agent (Phase 9); its basket is ranked in the order kept
 
 
 def is_match(metadata, gold):
@@ -40,7 +42,12 @@ for q in questions:
     query = ""
     if USE_PLANNER:
         query = make_plan(q["question"]).search_query
-    results = search(q["question"], q["search_in"], extra_query=query)
+    results = []
+    if USE_AGENT and q["search_in"] == "code":
+        results, steps = explore(q["question"])
+        print("     agent:", " -> ".join(steps))
+    if len(results) == 0:                                # no agent, or it kept nothing: normal search
+        results = search(q["question"], q["search_in"], extra_query=query)
     found_code = False
     found_docs = False
     first_rank = 0

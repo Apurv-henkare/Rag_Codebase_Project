@@ -5,6 +5,7 @@ langchain-community==0.4.2         # FAISS + BM25Retriever wrappers (being sunse
 langchain-text-splitters==1.1.3    # RecursiveCharacterTextSplitter (docs chunking)
 langchain-google-genai==4.5.2      # Gemini chat model
 langchain-huggingface==1.2.3       # HuggingFaceEmbeddings (local embedding model)
+langchain-ollama==1.2.0            # local LLM through Ollama (chunk summaries, Phase 8)
 
 # ---- Search ----
 sentence-transformers==6.3.0       # runs the local embedding model (all-MiniLM-L6-v2)

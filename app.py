@@ -47,6 +47,16 @@ def percentile(values, p):
 
 def show_details(message):
     """Sources, real names used, exact code from disk, and the numbers for one answer."""
+    steps = message.get("agent_steps", [])
+    if steps:
+        with st.expander("🔎 How the agent searched the code (" + str(len(steps)) + " steps)"):
+            for i in range(len(steps)):
+                st.markdown(str(i + 1) + ". `" + steps[i] + "`")
+    problems = message.get("problems", [])
+    if problems:
+        with st.expander("⚠️ Why it couldn't answer (failed checks)"):
+            for line in problems:
+                st.markdown("- " + line)
     if message["sources"]:
         st.markdown("**Sources**")
         for line in message["sources"]:
@@ -186,6 +196,8 @@ if question:
                        "sources": result["sources"], "uses": result["uses"],
                        "snippets": result["snippets"],
                        "question": result.get("question", question), "chunks": result.get("chunks", []),
+                       "agent_steps": result.get("agent_steps", []),
+                       "problems": result.get("problems", []),
                        "type": result["plan"].answer_type, "search_in": result["plan"].search_in,
                        "calls": calls, "seconds": seconds}
             st.markdown(message["content"])
