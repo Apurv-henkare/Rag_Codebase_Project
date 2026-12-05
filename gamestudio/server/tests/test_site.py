@@ -85,10 +85,20 @@ class Site(unittest.TestCase):
                      "/test/page.test.cjs", "/../README.md", "/%2e%2e/gamestudio/index.html",
                      "/assets/..%2f..%2fserver%2fgate.py", "/assets%5c..%5cserver%5cgate.py",
                      "/assets/%5c..%5c..%5cserver%5cgate.py", "/.git/config", "/assets/",
-                     "/investors.html", "/C:/Windows/win.ini", "/assets/C:%5cWindows%5cwin.ini"]:
+                     "/investors/", "/investors/../server/gate.py", "/C:/Windows/win.ini", "/assets/C:%5cWindows%5cwin.ini"]:
             status, _, body = self.req("GET", path)
             self.assertEqual(status, 404, path)
             self.assertNotIn("def ", body, path)
+
+    def test_the_investors_page_and_its_data_are_public(self):
+        status, h, body = self.req("GET", "/investors.html")
+        self.assertEqual(status, 200)
+        self.assertIn("See what a budget can build", body)
+        for path, kind in [("/investors/investors.css", "text/css"), ("/investors/investors.js", "javascript"),
+                           ("/investors/data/games.json", "application/json")]:
+            status, h, _ = self.req("GET", path)
+            self.assertEqual(status, 200, path)
+            self.assertIn(kind, h["content-type"], path)
 
     # ---------- step 1 ----------
     def test_projects_asks_for_the_project_password(self):

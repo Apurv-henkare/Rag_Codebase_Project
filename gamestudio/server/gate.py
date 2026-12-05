@@ -41,7 +41,7 @@ ASK_FAILURE = {"busy": 503, "unavailable": 503, "timeout": 504, "bad_input": 400
 DEV_FAILURE = {"busy": 503, "unavailable": 503, "timeout": 504, "bad_input": 400, "unknown_answer": 404}
 
 # The landing page's own files: the only things served as plain files.
-PUBLIC = {"index.html", "styles.css", "covers.js", "main.js", "gate.css", "assets"}
+PUBLIC = {"index.html", "styles.css", "covers.js", "main.js", "gate.css", "assets", "investors.html", "investors"}
 TYPES = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css; charset=utf-8",

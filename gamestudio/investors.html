@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Investors · GameStudio</title>
+  <meta name="description" content="Pick a budget and a timeline and see real games made inside them: their genre, what they earned and what players thought.">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1' y='1' width='8' height='8' rx='2' fill='%23eef0f5'/%3E%3Crect x='11' y='1' width='8' height='8' rx='2' fill='%23eef0f5'/%3E%3Crect x='1' y='11' width='8' height='8' rx='2' fill='%23eef0f5'/%3E%3Crect x='11' y='11' width='8' height='8' rx='2' fill='%23f2b33d'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="investors/investors.css">
+  <script defer src="investors/investors.js"></script>
+</head>
+<body class="inv-page">
+  <div class="backdrop" aria-hidden="true"><img src="assets/neon-waves.webp" alt="" width="1672" height="941"></div>
+
+  <header class="bar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="2"/><rect x="11" y="1" width="8" height="8" rx="2"/><rect x="1" y="11" width="8" height="8" rx="2"/><rect class="lit" x="11" y="11" width="8" height="8" rx="2"/></svg>
+      <span>GameStudio</span>
+    </div>
+    <a class="inv-back" href="index.html">Back to GameStudio</a>
+  </header>
+
+  <main class="inv">
+    <section class="inv-head">
+      <p class="inv-step">Investors</p>
+      <h1>See what a budget can build</h1>
+      <p class="inv-lead">Pick a budget and a timeline. These are real games made within those limits: what kind of game they were, what they earned and what players thought of them.</p>
+    </section>
+
+    <section class="inv-panel" aria-label="Choose a budget and a timeline">
+      <div class="range" data-range="cost">
+        <div class="range-top">
+          <span class="range-name" id="cost-label">Cost to make</span>
+          <output class="range-value" id="cost-value" for="cost-min cost-max"></output>
+        </div>
+        <div class="range-track">
+          <div class="range-fill"></div>
+          <input type="range" id="cost-min" min="0" max="1000" step="1" value="0" aria-labelledby="cost-label" aria-label="Lowest cost">
+          <input type="range" id="cost-max" min="0" max="1000" step="1" value="1000" aria-labelledby="cost-label" aria-label="Highest cost">
+        </div>
+        <div class="range-ends"><span>$6k</span><span>$10M</span></div>
+      </div>
+
+      <div class="range" data-range="time">
+        <div class="range-top">
+          <span class="range-name" id="time-label">Time to make</span>
+          <output class="range-value" id="time-value" for="time-min time-max"></output>
+        </div>
+        <div class="range-track">
+          <div class="range-fill"></div>
+          <input type="range" id="time-min" min="8" max="36" step="1" value="8" aria-labelledby="time-label" aria-label="Shortest time">
+          <input type="range" id="time-max" min="8" max="36" step="1" value="36" aria-labelledby="time-label" aria-label="Longest time">
+        </div>
+        <div class="range-ends"><span>8 months</span><span>3 years</span></div>
+      </div>
+    </section>
+
+    <section class="inv-summary" aria-live="polite">
+      <div class="stat"><span class="stat-k">Games in range</span><span class="stat-v" id="sum-count">–</span></div>
+      <div class="stat"><span class="stat-k">Typical revenue</span><span class="stat-v" id="sum-revenue">–</span><span class="stat-s">median, gross estimate</span></div>
+      <div class="stat"><span class="stat-k">Typical player rating</span><span class="stat-v" id="sum-rating">–</span><span class="stat-s">median, positive Steam reviews</span></div>
+      <div class="stat stat-wide"><span class="stat-k">Genres</span><div class="genres" id="sum-genres"></div></div>
+    </section>
+
+    <div class="inv-sort">
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="cost">Cost to make</option>
+        <option value="time">Time to make</option>
+        <option value="revenue">Revenue</option>
+        <option value="rating">Player rating</option>
+      </select>
+    </div>
+
+    <p class="inv-status" id="status" hidden></p>
+    <ol class="games" id="games"></ol>
+
+    <section class="inv-notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">About these numbers</h2>
+      <ul id="notes"></ul>
+    </section>
+  </main>
+
+  <template id="game-card">
+    <li class="game">
+      <div class="game-head">
+        <img class="game-img" alt="" width="184" height="86" loading="lazy" decoding="async">
+        <div class="game-title">
+          <h3></h3>
+          <p class="game-meta"></p>
+          <p class="game-tags"><span class="tag tag-genre"></span><span class="tag tag-style"></span></p>
+        </div>
+      </div>
+      <dl class="game-stats">
+        <div><dt>Cost to make</dt><dd class="v-cost"></dd><dd class="n-cost"></dd></div>
+        <div><dt>Time to make</dt><dd class="v-time"></dd><dd class="n-time"></dd></div>
+        <div><dt>Revenue</dt><dd class="v-rev"></dd><dd class="n-rev"></dd></div>
+        <div><dt>Players</dt><dd class="v-rating"></dd><dd class="n-rating"></dd><dd class="meter"><span></span></dd></div>
+      </dl>
+      <details class="game-more">
+        <summary>What players said, and sources</summary>
+        <div class="said">
+          <div class="said-col said-pos"><h4>Liked</h4><ul></ul></div>
+          <div class="said-col said-neg"><h4>Disliked</h4><ul></ul></div>
+        </div>
+        <p class="game-sources"></p>
+      </details>
+    </li>
+  </template>
+</body>
+</html>
