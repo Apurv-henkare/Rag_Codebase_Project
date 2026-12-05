@@ -139,13 +139,15 @@ class AskRoute(unittest.TestCase):
         self.fake.reply = {"ok": True, "ids": ["theme:too many ads"], "result": {"label": "verified"}}
         status, h, body = self.ask({"q": "Do players complain about ads?", "history": [], "prevEntities": []})
         self.assertEqual((status, body), (200, self.fake.reply))
-        self.assertEqual(self.fake.asked, [{"q": "Do players complain about ads?", "history": [], "prevEntities": []}])
+        self.assertEqual(self.fake.asked, [{"q": "Do players complain about ads?", "history": [], "prevEntities": [], "prevIds": []}])
         self.assertEqual(h["cache-control"], "no-store")
         self.assertEqual(h["x-content-type-options"], "nosniff")
 
     def test_only_the_question_fields_are_passed_on(self):
-        self.ask({"q": "x", "history": [{"q": "a", "answer": "b"}], "prevEntities": ["game:ballz"], "model": "other", "apiKey": "steal"})
-        self.assertEqual(self.fake.asked[-1], {"q": "x", "history": [{"q": "a", "answer": "b"}], "prevEntities": ["game:ballz"]})
+        self.ask({"q": "x", "history": [{"q": "a", "answer": "b"}], "prevEntities": ["game:ballz"], "prevIds": ["theme:too many ads"],
+                  "model": "other", "apiKey": "steal"})
+        self.assertEqual(self.fake.asked[-1], {"q": "x", "history": [{"q": "a", "answer": "b"}], "prevEntities": ["game:ballz"],
+                                               "prevIds": ["theme:too many ads"]})
 
     def test_requests_from_other_sites_or_forms_are_refused(self):
         self.assertEqual(self.ask({"q": "x"}, headers={"Origin": "http://evil.example"})[0], 403)

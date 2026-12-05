@@ -36,7 +36,8 @@ GEMINI_API_KEY=your-key-here
 
 The server says at start-up whether the agent is on. A key added later is picked up within 30 seconds. Without one, Ask is search-only.
 
-- The browser posts the question to `/workspace/ask` (product sessions only, same site, JSON, 16 KB at most). The server starts `business/dashboard/src/rag/agent/cli.mjs` with Node for that question and returns its checked answer. The key is read by that program and is never sent to the browser.
+- The browser posts the question to `/workspace/ask` (product sessions only, same site, JSON, 16 KB at most), with the last two turns, their entities and the card ids the previous answer cited (`prevIds`, for "where does that come from?"). The server starts `business/dashboard/src/rag/agent/cli.mjs` with Node for that question and returns its reply. The key is read by that program and is never sent to the browser.
+- That program first sorts the question with a Pydantic schema (`business/ask/plan.py`, run with `business/.venv`'s Python): **answer** (the agent writes a checked answer), **show_sources** (the exact rows behind the matching cards, read from the data files on this machine; no AI writes them) or **out_of_scope** (refused). It searches with hybrid search (BM25 plus local embeddings) when `business/dashboard/src/rag/vectors/` matches the index. Without the Python environment, every question is an answer, as before.
 - Each question's passages are sent to Google.
 - Each session may ask 30 questions in 10 minutes. Two questions are answered at once, and one gets 90 seconds.
 

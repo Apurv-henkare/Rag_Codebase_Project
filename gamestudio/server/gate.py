@@ -498,7 +498,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.json({"ok": False, "error": "unavailable"}, 503)
         if not self.app.quota.take(signed_in[0]):
             return self.json({"ok": False, "error": "too_many"}, 429)
-        question = {"q": data.get("q"), "history": data.get("history", []), "prevEntities": data.get("prevEntities", [])}
+        question = {"q": data.get("q"), "history": data.get("history", []), "prevEntities": data.get("prevEntities", []),
+                    "prevIds": data.get("prevIds", [])}
         try:
             reply = self.app.agent.ask(question)
         except agent_module.AgentError as e:

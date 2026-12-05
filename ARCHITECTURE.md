@@ -76,10 +76,36 @@ flowchart LR
     H --> MO[("business/data/model_outputs")]
     D --> DASH["business/dashboard<br/>React + Vite, npm run build → dist/"]
     MO --> DASH
-    DASH --> ASK["Ask the data<br/>search → Gemini agent → verify"]
+    DASH --> ASK["Ask the data<br/>classify (Pydantic) → hybrid search<br/>→ Gemini agent → verify, or source rows"]
+    PY["business/ask (Python)<br/>plan.py: QuestionPlan<br/>sources.py: rows from the files"] --> ASK
+    D --> PY
 ```
 
-The server serves `business/dashboard/dist/` to business teams only. When someone asks a question, `server/agent.py` runs `business/dashboard/src/rag/agent/cli.mjs` with Node. That program calls Gemini, and every statement in the answer is checked against its sources.
+The server serves `business/dashboard/dist/` to business teams only. When someone asks a question, `server/agent.py` runs `business/dashboard/src/rag/agent/cli.mjs` with Node. That program runs `agent/ask.js`, the same code the evals run:
+
+```mermaid
+flowchart TD
+    Q(["Question + last turns<br/>(+ card ids the last answer cited)"]) --> C["Classify: Gemini fills a Pydantic QuestionPlan<br/>business/ask/plan.py (word rules if Gemini fails)"]
+    C -->|show_sources| SS["Hybrid search for what to show<br/>(or the last answer's cards)"]
+    SS --> ROWS["sources.py reads the exact rows from the data files<br/>and checks the card's numbers are in them (no AI)"]
+    C -->|out_of_scope| OOS{"Does the search<br/>find this data?"}
+    OOS -->|no| REF["Refused"]
+    OOS -->|yes| A1
+    C -->|answer| A1["Hybrid search: BM25 + MiniLM embeddings, merged with RRF<br/>→ Gemini agent (can search again, rank games) → answer"]
+    A1 --> V1{"verify.js: every statement<br/>backed by its cited passages?"}
+    V1 -->|Verified| OUT(["Answer with its label and sources"])
+    V1 -->|Partial / No evidence| A2["Second try: BM25 passages<br/>→ Gemini agent → answer → verify.js"]
+    A2 --> PICK["Keep the better-checked answer<br/>(a tie keeps the hybrid one)"]
+    PICK --> OUT
+```
+
+- **Hybrid search** (`search.js`, `dense.js`): every card is embedded once on the machine with `all-MiniLM-L6-v2` (`npm run embed`, `src/rag/vectors/`; no API). BM25 and the dense ranking are merged with Reciprocal Rank Fusion; the dense list counts 0.3 next to BM25's 1 and is scored with the same entity match and intent priors. Follow-ups and indexes without matching vectors use BM25 alone. The browser page uses BM25 alone.
+- **Evidence gate**: before Gemini answers, the search says whether its passages cover the question's key words (opinion verbs such as "find" or "think" don't count). If not, Gemini is told to search again in the data's own words.
+- **Checking** (`verify.js`): numbers, names and wording of each statement must be in the passages it cites. The label (Verified, Partial, No evidence) comes from this check, never from the model.
+- **Second try**: the two searches order passages differently and Gemini fails on different questions with each, so an answer that is not Verified is written again from BM25's passages and the better-checked one is kept. The check needs no answer key, so this works on new questions. It runs on about 30% of questions.
+- **Gemini calls**: one to classify, then about one per answer (1.35 on average with the second try). Search, embeddings, checking and source rows run locally.
+
+**Evals** (`business/dashboard/src/rag/eval/`): `golden.mjs` holds 171 questions written from the data (132 dev, 39 test) with gold cards, required facts and source files; `npm run eval:golden -- --search | --classify | --agent | --baseline` scores retrieval (Hit@k, MRR, nDCG, recall), the classifier, end-to-end answers (verified, facts stated, gold card cited, source rows, refusals) and plain Gemini with no data. The older 124-question set (`npm run eval`) is the regression check. Results and every change made from them are in `golden_log.md`. On dev, end to end: 83.3% of answers fully verified and 90.6% state all required facts (plain Gemini: 28.3%); out-of-scope questions are refused 100%.
 
 ## 4. Inside `developer/`
 
@@ -105,7 +131,7 @@ flowchart LR
 
 | Pipeline | Runs when this changes | Commands |
 |---|---|---|
-| **GameStudio** | `gamestudio/**`, `business/**` | `python -m unittest discover -s gamestudio/server/tests` · `node --test "gamestudio/test/*.test.cjs"` · in `business/dashboard`: `npm ci`, `npm run agent:test`, `npm run eval:test`, `npm run build` |
+| **GameStudio** | `gamestudio/**`, `business/**` | `python -m unittest discover -s gamestudio/server/tests` · `node --test "gamestudio/test/*.test.cjs"` · in `business/dashboard`: `npm ci`, `npm run agent:test`, `npm run eval:test` (includes the golden set), `npm run build` · in `business`: `python -m unittest discover -s ask/tests` |
 | **Developer** | `developer/**` | Lua lint + a `.love` build · in `developer/`: `python -m unittest discover -s tests`, `python -m checks.check_lua_parse`, `python rebuild.py` · in `developer/app`: `npm ci`, `npm test`, `npm run build` |
 | Manual only | when you press the button | The evals that call Gemini: `npm run eval`, `eval_search.py`, `eval_answers.py` |
 

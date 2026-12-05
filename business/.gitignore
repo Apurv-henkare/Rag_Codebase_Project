@@ -13,3 +13,6 @@ data/model_outputs/review_sentiment.csv.gz
 dashboard/node_modules/
 dashboard/dist/
 dashboard/dist-page/
+
+# Ask the data: cached Gemini classifications and the reviews.csv row offsets (rebuilt on use)
+ask/.cache/

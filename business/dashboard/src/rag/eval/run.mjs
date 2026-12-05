@@ -7,14 +7,17 @@
 //   npm run eval -- --save          save this run to eval/history.json (refused if any question failed to run)
 //   npm run eval -- --check         exit 1 if a headline score dropped by more than 2 points since the last saved run
 //   npm run eval -- -v              list every question with where its answering card landed
+//   npm run eval -- --hybrid        hybrid search (BM25 + dense vectors, see dense.js) instead of the page's BM25, compared
+//                                   with BM25 on the same questions; with --agent the agent searches with it too
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { buildIndex, search } from "../search.js";
+import { attachVectors, buildIndex, search } from "../search.js";
+import { loadEmbedder, loadVectors } from "../dense.js";
 import { verifyAnswer } from "../verify.js";
 import { extractiveAnswer } from "../extractive.js";
-import { runAgent } from "../agent/agent.js";
+import { askQuestion } from "../agent/ask.js";
 import { geminiClient, readSettings } from "../agent/gemini.js";
 import { hitAt, reciprocalRank, ndcgAt, recallAt, summarize, answeredFrom } from "./metrics.mjs";
 import { QUESTIONS } from "./questions.mjs";
@@ -61,10 +64,12 @@ function score(q, { ranked, result, enough, ms, extra = {} }) {
   };
 }
 
+let qvecs = null, embedOne = null; // --hybrid: question vectors, and the embedder for the agent's own searches
+
 function runSearch(q) {
   const prevEntities = q.prev ? search(index, q.prev).entities : [];
   const t0 = performance.now();
-  const r = search(index, q.q, { prevEntities });
+  const r = search(index, q.q, { prevEntities, qvec: qvecs?.get(q.id) || null });
   const ms = performance.now() - t0;
   const result = verifyAnswer(extractiveAnswer(q.q, r, index), r.hits, r, index);
   return score(q, { ranked: r.hits.map((h) => h.chunk.id), result, enough: r.enough, ms });
@@ -75,7 +80,9 @@ async function runWithAgent(q, callModel) {
   const history = q.prev ? [{ q: q.prev, answer: "" }] : [];
   const t0 = performance.now();
   try {
-    const out = await runAgent(index, q.q, { callModel, prevEntities, history });
+    // the server's pipeline without the classifier (every question is answered, as this set expects); with --hybrid
+    // an answer that is not Verified gets the second try with BM25 (ask.js); --one-try turns that off
+    const out = await askQuestion(index, { q: q.q, prevEntities, history }, { callModel, embed: embedOne, secondTry: !args.has("--one-try") });
     return score(q, { ranked: out.hits.map((h) => h.chunk.id), result: out.result, enough: out.enough, ms: performance.now() - t0,
       extra: { steps: out.steps, usage: out.usage, stopped: out.stopped } });
   } catch (e) {
@@ -145,8 +152,19 @@ function pick(qs, max) {
 async function main() {
   const only = opt("--only");
   const questions = QUESTIONS.filter((q) => !only || q.group.includes(only));
+  let bm25Run = null;
+  if (args.has("--hybrid")) {
+    bm25Run = questions.map(runSearch);
+    const vectors = loadVectors(index, opt("--vectors") || undefined);
+    if (vectors.error) { console.error(`No vectors for this index (${vectors.error}): run npm run embed first.`); process.exit(2); }
+    attachVectors(index, vectors);
+    const embed = await loadEmbedder(vectors.model);
+    embedOne = async (t) => (await embed(t))[0];
+    qvecs = new Map();
+    for (const q of questions) qvecs.set(q.id, await embedOne(q.q));
+  }
   const searchRun = questions.map(runSearch);
-  let mode = "search", results = searchRun, model = null, usage = null;
+  let mode = args.has("--hybrid") ? "search-hybrid" : "search", results = searchRun, model = null, usage = null;
 
   if (args.has("--agent")) {
     const settings = readSettings();
@@ -154,7 +172,7 @@ async function main() {
       console.error("The agent needs GEMINI_API_KEY, in the environment or in the .env file at the repo root. Nothing was sent.");
       process.exit(2);
     }
-    mode = "agent"; model = settings.model;
+    mode = args.has("--hybrid") ? "agent-hybrid" : "agent"; model = settings.model;
     const callModel = geminiClient({ apiKey: settings.apiKey, model });
     const chosen = pick(questions, Number(opt("--max")) || 0);
     console.error(`Running the agent (${model}) on ${chosen.length} questions; passages are sent to Google…`);
@@ -168,8 +186,16 @@ async function main() {
     usage = results.reduce((u, r) => ({ calls: u.calls + (r.usage?.calls || 0), in: u.in + (r.usage?.in || 0), out: u.out + (r.usage?.out || 0) }), { calls: 0, in: 0, out: 0 });
   }
 
-  const scores = report(mode === "agent" ? `Gemini agent (${model})` : "Ask-the-data evals, search-only", results);
-  if (mode === "agent") {
+  const scores = report(mode.startsWith("agent") ? `Gemini agent (${model}${qvecs ? ", hybrid search" : ""})` : `Ask-the-data evals, search-only${qvecs ? ", hybrid search" : ""}`, results);
+  if (bm25Run && !mode.startsWith("agent")) {
+    const base = scoreSet(bm25Run);
+    console.log("\nHybrid vs BM25 on the same questions:");
+    for (const [name, key] of ROWS) {
+      const d = (scores.all[key] ?? 0) - (base[key] ?? 0);
+      console.log(`  ${name.padEnd(36)} ${pct(base[key])} -> ${pct(scores.all[key])}  (${d >= 0 ? "+" : ""}${(d * 100).toFixed(1)} points)`);
+    }
+  }
+  if (mode.startsWith("agent")) {
     const same = new Set(results.map((r) => r.q.id));
     const base = scoreSet(searchRun.filter((r) => same.has(r.q.id)));
     console.log(`\nAgent vs search-only on the same ${results.length} questions:`);

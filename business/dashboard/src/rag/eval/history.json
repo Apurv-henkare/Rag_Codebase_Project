@@ -156,5 +156,63 @@
       "outOfScope": 10,
       "refused": 1
     }
+  },
+  {
+    "date": "2026-12-05T18:28:51.463Z",
+    "commit": "589baf9",
+    "mode": "agent-hybrid",
+    "model": "gemini-3.1-flash-lite",
+    "usage": {
+      "calls": 262,
+      "in": 1201736,
+      "out": 27395
+    },
+    "index": "2026-11-28",
+    "questions": 124,
+    "all": {
+      "n": 104,
+      "hit1": 0.712,
+      "hit3": 0.865,
+      "hit12": 0.942,
+      "mrr": 0.802,
+      "ndcg": 0.807,
+      "recall": 0.86,
+      "gate": 0.981,
+      "answered": 0.962,
+      "verified": 0.798,
+      "from": 0.923,
+      "outOfScope": 20,
+      "refused": 1
+    },
+    "tune": {
+      "n": 52,
+      "hit1": 0.731,
+      "hit3": 0.904,
+      "hit12": 0.962,
+      "mrr": 0.823,
+      "ndcg": 0.816,
+      "recall": 0.876,
+      "gate": 0.962,
+      "answered": 0.942,
+      "verified": 0.808,
+      "from": 0.904,
+      "outOfScope": 10,
+      "refused": 1
+    },
+    "holdout": {
+      "n": 52,
+      "hit1": 0.692,
+      "hit3": 0.827,
+      "hit12": 0.923,
+      "mrr": 0.782,
+      "ndcg": 0.799,
+      "recall": 0.845,
+      "gate": 1,
+      "answered": 0.981,
+      "verified": 0.788,
+      "from": 0.942,
+      "outOfScope": 10,
+      "refused": 1
+    }
   }
 ]
