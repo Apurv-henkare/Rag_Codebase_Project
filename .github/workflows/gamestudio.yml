@@ -1,0 +1,115 @@
+# GameStudio + business side (see ARCHITECTURE.md, section 5).
+# Tier 1: fast checks with no API key and no cost. Tier 2: search quality must not drop (still no API key).
+# The Gemini evals are not run here: they cost money and stay manual.
+name: GameStudio + business
+
+on:
+  push:
+    paths:
+      - "gamestudio/**"
+      - "business/**"
+      - ".github/workflows/gamestudio.yml"
+  pull_request:
+    paths:
+      - "gamestudio/**"
+      - "business/**"
+      - ".github/workflows/gamestudio.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gamestudio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: "Security: no secrets committed"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  tier1:
+    name: "Tier 1: tests and build"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: business/dashboard/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: business/ask/requirements.txt
+
+      - name: Install the dashboard's packages
+        working-directory: business/dashboard
+        run: npm ci
+
+      # ask.js starts business/.venv's Python for the classifier and source rows, so the packages go there
+      - name: Install the Python packages for Ask the data (business/.venv)
+        working-directory: business
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r ask/requirements.txt
+
+      - name: "GameStudio server: logins, pages, /workspace/ask"
+        run: python -m unittest discover -s gamestudio/server/tests -v
+
+      - name: "GameStudio front page"
+        run: node --test "gamestudio/test/*.test.cjs"
+
+      - name: "Ask the data (Python): Pydantic classifier, cache, source rows"
+        working-directory: business
+        run: .venv/bin/python -m unittest discover -s ask/tests -v
+
+      - name: "Ask the data (Node): agent, pipeline, second try, hybrid search"
+        working-directory: business/dashboard
+        run: npm run agent:test
+
+      - name: "Eval question sets are valid (old set + golden set)"
+        working-directory: business/dashboard
+        run: npm run eval:test
+
+      - name: "Checker and label self-test"
+        working-directory: business/dashboard
+        run: node src/rag/selftest.mjs
+
+      - name: "Build the dashboard page"
+        working-directory: business/dashboard
+        run: npm run build
+
+  tier2:
+    name: "Tier 2: search quality has not dropped"
+    needs: tier1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: business/dashboard/package-lock.json
+
+      - name: Install the dashboard's packages
+        working-directory: business/dashboard
+        run: npm ci
+
+      # Search-only scores on the 124-question set, compared with the last saved run in src/rag/eval/history.json.
+      # Fails if a headline score dropped by more than 2 points. No API key needed.
+      - name: "Search regression check (no Gemini)"
+        working-directory: business/dashboard
+        run: npm run eval -- --check
