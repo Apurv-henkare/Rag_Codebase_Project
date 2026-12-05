@@ -47,6 +47,22 @@
 .answer-warn { margin: 0 0 10px; font-size: 0.86rem; padding: 6px 10px; border-radius: 8px; background: var(--wash); }
 .answer-steps { margin: 0 0 10px; font-size: 0.8rem; }
 
+/* show_sources: the rows a passage was built from, as the data file writes them */
+.rows-card { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.rows-title { margin: 0 0 4px; font-weight: 700; font-size: 0.92rem; display: flex; gap: 8px; align-items: center; }
+.rows-file { margin: 0 0 6px; font-size: 0.8rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.rows-file code { font-size: 0.78rem; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.rows-check { margin: 0 0 8px; font-size: 0.8rem; padding: 4px 8px; border-radius: 6px; background: var(--wash); }
+.rows-check.ok { border-left: 3px solid var(--ok); }
+.rows-check.partial { border-left: 3px solid var(--warn); }
+.rows-scroll { max-height: 360px; overflow: auto; display: grid; gap: 6px; }
+.row { border-top: 1px solid var(--border); padding-top: 4px; }
+.row summary { cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+.row dl { margin: 4px 0 0; display: grid; gap: 2px; font-size: 0.78rem; }
+.row dl > div { display: grid; grid-template-columns: minmax(90px, 32%) 1fr; gap: 8px; }
+.row dt { color: var(--ink-2); overflow-wrap: anywhere; }
+.row dd { margin: 0; overflow-wrap: anywhere; }
+
 .claims { display: grid; gap: 8px; }
 .claim { margin: 0; line-height: 1.55; }
 .claim.partial .claim-text { text-decoration: underline dotted var(--warn) 2px; text-underline-offset: 4px; }

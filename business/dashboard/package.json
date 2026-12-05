@@ -11,10 +11,13 @@
     "rag": "cd .. && .venv/Scripts/python -I scripts/rag_index.py",
     "page": "vite build --mode page && node inline-page.mjs",
     "eval": "node src/rag/eval/run.mjs",
-    "eval:test": "node --test src/rag/eval/metrics.test.mjs src/rag/eval/questions.test.mjs",
-    "agent:test": "node --test \"src/rag/agent/*.test.mjs\""
+    "eval:test": "node --test src/rag/eval/metrics.test.mjs src/rag/eval/questions.test.mjs src/rag/eval/golden.test.mjs src/rag/eval/golden_score.test.mjs",
+    "agent:test": "node --test \"src/rag/agent/*.test.mjs\"",
+    "embed": "node src/rag/embed.mjs",
+    "eval:golden": "node src/rag/eval/golden_run.mjs"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,10 +1,21 @@
 // Retrieval for "Ask the data": BM25F over title + text, entity linking, intent priors, diversity caps
 // and an evidence threshold. Runs in the browser and in node (selftest.mjs).
+// Hybrid search (Node only, when the card vectors and the question's vector are given): the BM25F ranking above
+// and a dense ranking (cosine similarity of embeddings, dense.js) are merged with Reciprocal Rank Fusion.
 import { GENERIC, contentTokens, norm, tokenize } from "./text.js";
 
 const K1 = 1.2, B = 0.75, W_TITLE = 3, W_TEXT = 1;
 const TOP_K = 12;
 const CAP_REVIEW = 4, CAP_SAME = 3, CAP_TITLE = 3;
+// hybrid search: each ranking gives a card 1 / (RRF_K + place); the first FUSE_DEPTH places of each list take part.
+//   rrf        plain RRF of the BM25F ranking and the raw dense ranking
+//   rrf_prior  the same, with the question's intent priors applied to the dense list
+//   hybrid     the dense list scored like the BM25F one (similarity mixed with the entity match, then intent priors),
+//              and no dense list for a follow-up whose subject comes from the previous question ("and who made it?")
+export const MODES = ["bm25", "dense", "rrf", "rrf_prior", "hybrid"];
+export const DEFAULT_MODE = "hybrid";
+const RRF_K = 60, FUSE_DEPTH = 50;
+export const DENSE_WEIGHT = 0.3; // how much the dense list counts in the fusion, next to BM25's 1 (chosen on the dev questions, see eval/golden_log.md)
 
 // question words -> extra search words (all stemmed later)
 const SYNONYMS = {
@@ -167,12 +178,49 @@ function expand(question) {
   return { base: [...new Set(base)], extra: [...new Set(extra.filter((t) => !base.includes(t)))] };
 }
 
+/** Give an index its card vectors (dense.js loadVectors), so search() can do hybrid search. */
+export function attachVectors(index, vectors) {
+  index.vectors = vectors && !vectors.error ? vectors : null;
+  return index;
+}
+
+/** Cosine similarity of one card with a question vector. */
+function cosine(vectors, i, qvec) {
+  const { q, scales, dim } = vectors;
+  let dot = 0;
+  for (let j = 0, off = i * dim; j < dim; j++) dot += q[off + j] * qvec[j];
+  return dot * scales[i];
+}
+
+/** The `depth` cards most similar to a question vector: [{i, cos}], best first. */
+export function denseRank(vectors, qvec, depth = FUSE_DEPTH) {
+  const { q, scales, dim, count } = vectors;
+  const sims = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    let dot = 0;
+    const off = i * dim;
+    for (let j = 0; j < dim; j++) dot += q[off + j] * qvec[j];
+    sims[i] = dot * scales[i];
+  }
+  const top = [];
+  let floor = -Infinity;
+  for (let i = 0; i < count; i++) {
+    if (top.length >= depth && sims[i] <= floor) continue;
+    top.push({ i, cos: sims[i] });
+    if (top.length > depth * 4) { top.sort((a, b) => b.cos - a.cos); top.length = depth; floor = top[depth - 1].cos; }
+  }
+  return top.sort((a, b) => b.cos - a.cos).slice(0, depth);
+}
+
 /**
  * Find the passages for a question.
+ * mode: "bm25" (the browser's search), "dense" (embeddings only), "hybrid" (BM25 + dense, RRF) or "hybrid_prior"
+ * (the same, with the question's intent priors applied to the dense list too). Without vectors it is always "bm25".
  * @returns {{hits: {chunk, index, score, matched: string[]}[], entities: string[], intents: string[],
- *            enough: boolean, why: string, terms: string[], keyTerms: string[]}}
+ *            enough: boolean, why: string, terms: string[], keyTerms: string[], mode: string}}
  */
-export function search(index, question, { prevEntities = [] } = {}) {
+export function search(index, question, { prevEntities = [], qvec = null, mode = DEFAULT_MODE, denseWeight = DENSE_WEIGHT } = {}) {
+  if (!index.vectors || !qvec || !MODES.includes(mode)) mode = "bm25";
   const q = String(question || "").trim();
   const intents = detectIntents(q);
   let entities = linkEntities(index, q);
@@ -222,10 +270,10 @@ export function search(index, question, { prevEntities = [] } = {}) {
   for (const e of entities) for (const i of index.byEntity.get(e) || []) entHit.set(i, (entHit.get(i) || 0) + entW.get(e));
 
   const cand = new Set([...scores.keys(), ...entHit.keys()]);
-  const ranked = [];
-  for (const i of cand) {
+  let ranked = [];
+  // one card's score from a text-match score s in [0, 1]: mixed with the entity match, times the intent prior
+  const cardScore = (i, s) => {
     const c = index.chunks[i];
-    const s = maxBm > 0 ? (scores.get(i) || 0) / maxBm : 0;
     // docs and model cards answer method and demographic questions about any game
     const general = (c.kind === "doc" || c.kind === "model") && (intents.includes("method") || intents.includes("demographic"));
     // several games can share a name ("Stack Ball" on three stores): any one of them is a full match
@@ -233,9 +281,47 @@ export function search(index, question, { prevEntities = [] } = {}) {
     const mix = entities.length ? 0.55 * s + 0.45 * ent : s;
     // short reviews win BM25 easily; without a named game they are rarely the best evidence
     const damp = c.kind === "review" && !entities.length ? 0.6 : 1;
-    ranked.push({ index: i, chunk: c, score: mix * priorFor(c.kind, intents) * damp, bm: scores.get(i) || 0, matched: [...(matched.get(i) || [])] });
+    return mix * priorFor(c.kind, intents) * damp;
+  };
+  for (const i of cand) {
+    ranked.push({ index: i, chunk: index.chunks[i], score: cardScore(i, maxBm > 0 ? (scores.get(i) || 0) / maxBm : 0), bm: scores.get(i) || 0, matched: [...(matched.get(i) || [])] });
   }
   ranked.sort((a, b) => b.score - a.score);
+
+  if (mode === "hybrid" && inherited) mode = "bm25"; // the question's own words don't name its subject: nothing to embed
+  if (mode !== "bm25") {
+    const hit = (i, score) => ({ index: i, chunk: index.chunks[i], score, bm: scores.get(i) || 0, matched: [...(matched.get(i) || [])] });
+    let dense = denseRank(index.vectors, qvec, mode === "dense" ? 4 * TOP_K : FUSE_DEPTH * 4);
+    if (mode === "rrf_prior") {
+      dense = dense.map((d) => {
+        const c = index.chunks[d.i];
+        return { ...d, cos: d.cos * priorFor(c.kind, intents) * (c.kind === "review" && !entities.length ? 0.6 : 1) };
+      }).sort((a, b) => b.cos - a.cos);
+    }
+    if (mode === "hybrid") {
+      // both lists rank the same cards: the named things' own cards and BM25's best join the dense list, so a card
+      // only one list found still gets its similarity (else a strong BM25 match loses to cards both lists found)
+      const pool = new Set(dense.map((d) => d.i));
+      const sim = new Map(dense.map((d) => [d.i, d.cos]));
+      for (const i of [...entHit.keys(), ...ranked.slice(0, FUSE_DEPTH).map((h) => h.index)]) {
+        if (!pool.has(i)) { pool.add(i); sim.set(i, cosine(index.vectors, i, qvec)); }
+      }
+      const top = Math.max(1e-9, ...sim.values());
+      dense = [...pool].map((i) => ({ i, cos: cardScore(i, Math.max(0, sim.get(i)) / top) })).sort((a, b) => b.cos - a.cos);
+    }
+    dense = dense.slice(0, mode === "dense" ? 4 * TOP_K : FUSE_DEPTH);
+    if (mode === "dense") ranked = dense.map((d) => hit(d.i, d.cos));
+    else {
+      const fused = new Map();
+      ranked.slice(0, FUSE_DEPTH).forEach((h, r) => fused.set(h.index, { ...h, score: 1 / (RRF_K + r + 1) }));
+      dense.forEach((d, r) => {
+        const h = fused.get(d.i) || hit(d.i, 0);
+        h.score += denseWeight / (RRF_K + r + 1);
+        fused.set(d.i, h);
+      });
+      ranked = [...fused.values()].sort((a, b) => b.score - a.score);
+    }
+  }
 
   // diversity caps
   const hits = [];
@@ -255,7 +341,7 @@ export function search(index, question, { prevEntities = [] } = {}) {
   // evidence threshold: how much of the question's meaning does the best passage cover?
   // Words that only name a linked entity don't count: "capital of France" must still find "capital".
   const entityWords = new Set(entities.flatMap((k) => (index.entities[k]?.aliases || []).flatMap((a) => tokenize(a))));
-  const rest = keyTerms.filter((t) => !entityWords.has(t));
+  const rest = keyTerms.filter((t) => !entityWords.has(t) && !ASK_VERBS.has(t));
   const keyIdf = rest.map((t) => [t, index.postings.has(t) ? idf(index, t) : idf(index, "\u0000")]);
   const total = keyIdf.reduce((a, [, v]) => a + v, 0);
   let bestCover = 0, bestMissing = rest;
@@ -283,7 +369,7 @@ export function search(index, question, { prevEntities = [] } = {}) {
     why = miss.length ? `no passage mentions ${miss.join(", ")} together with the rest of the question` : "no passage covers the whole question";
   }
 
-  return { hits, entities, intents, enough, why, terms: base, keyTerms, inherited, cover: bestCover };
+  return { hits, entities, intents, enough, why, terms: base, keyTerms, inherited, cover: bestCover, mode };
 }
 
 // synonyms looked up by stem, so "accurate" (stem "accurat") finds "accuracy"
@@ -314,6 +400,10 @@ function maxSingle(entW) {
   }
   return [...byType.values()].reduce((a, b) => a + b, 0) || 1;
 }
+
+// verbs that ask about opinions ("do players find X relaxing?", "what do they think about Y?"): no card contains
+// them, so the evidence gate does not require them. They still count for ranking.
+const ASK_VERBS = new Set(tokenize("find finds feel feels think thinks talk talks mention mentions consider considers"));
 
 // tokens of a passage without the quoted store-description excerpt (marketing text is not evidence of coverage)
 export function coreTokenSet(chunk) {

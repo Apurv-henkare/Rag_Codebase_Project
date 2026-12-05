@@ -71,8 +71,23 @@ const IN_GAMESTUDIO = typeof location !== "undefined" && location.pathname.start
 
 function stepText(s) {
   if (s.tool === "search_data") return `searched “${s.query}”`;
+  if (s.tool === "previous_answer") return "used the passages the previous answer cited";
+  if (s.tool === "classify") return "sorted it as not about this data";
+  if (s.tool === "second_try") return `not fully verified, so wrote it again from keyword search (${s.tries.map((t) => `${t.search === "bm25" ? "keyword" : "hybrid"}: ${t.label}`).join(", ")}); kept the ${s.kept === "bm25" ? "keyword" : "hybrid"} answer`;
   const a = s.args || {};
   return `ranked games by ${String(a.by).replace(/_/g, " ")}${a.store ? ` on ${a.store}` : ""}${a.category ? ` (${a.category})` : ""}`;
+}
+
+const TYPE_TEXT = { answer: "an answer", show_sources: "a request to see where the data comes from", out_of_scope: "not about this data" };
+
+/** The card ids a finished turn rests on: the ones its answer cited, or the ones whose rows it showed. */
+function turnIds(t) {
+  const hits = t?.retrieval?.hits || [];
+  if (t?.type === "show_sources") return hits.map((h) => h.chunk.id);
+  const r = t?.result;
+  if (!r) return [];
+  const sids = new Set([...r.claims, ...(r.why || [])].flatMap((c) => c.sources));
+  return [...sids].map((s) => hits[Number(s.slice(1)) - 1]?.chunk.id).filter(Boolean);
 }
 
 let turnSeq = 0;
@@ -171,18 +186,20 @@ export default function AskSection() {
     const ctl = new AbortController();
     ctlRef.current = ctl;
     const history = turns.filter((t) => t.result).slice(-2).map((t) => ({ q: t.q, answer: t.result.claims.map((c) => c.text).join(" ") }));
+    const prevIds = turnIds([...turns].reverse().find((t) => t.status === "done"));
     try {
       const res = await fetch("/workspace/ask", {
         method: "POST", credentials: "same-origin", signal: ctl.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ q, history, prevEntities: prev?.retrieval.entities || [] }),
+        body: JSON.stringify({ q, history, prevEntities: prev?.retrieval.entities || [], prevIds }),
       });
       const data = await res.json().catch(() => null);
       if (!data?.ok) throw Object.assign(new Error("agent"), { code: data?.error || "upstream_error" });
       const hits = data.ids.map((cid) => ({ chunk: byId.get(cid) })).filter((h) => h.chunk);
       if (hits.length !== data.ids.length) throw Object.assign(new Error("agent"), { code: "stale" });
       update(id, {
-        status: "done", writer: "gemini", steps: data.steps, result: data.result,
+        status: "done", writer: "gemini", steps: data.steps, result: data.result, type: data.type || "answer", plan: data.plan,
+        sources: data.sources || [], why: data.why,
         retrieval: { ...retrieval, hits, entities: data.entities, enough: data.enough },
       });
     } catch (e) {
@@ -284,6 +301,7 @@ function Answer({ turn, lit, onLight, onFocusTurn, onAsk }) {
     return <div className="answer pending">{turn.pendingBy === "gemini" ? "Gemini is searching the data and writing an answer…" : `Found ${turn.retrieval.hits.length} passages. Claude is writing an answer from them…`}</div>;
   }
   if (turn.status === "stopped") return <div className="answer pending">Stopped. Ask again when you&apos;re ready.</div>;
+  if (turn.type === "show_sources") return <SourceRows turn={turn} onFocusTurn={onFocusTurn} />;
   const { result, retrieval, writer, note, steps } = turn;
   const hits = retrieval.hits;
   const caveats = [...new Set(result.claims.flatMap((c) => c.sources).map((s) => hits[Number(s.slice(1)) - 1]?.chunk.caveatText).filter(Boolean))];
@@ -300,6 +318,7 @@ function Answer({ turn, lit, onLight, onFocusTurn, onAsk }) {
       <p className="answer-note">{noteFor(result)}</p>
       {note && <p className="answer-warn">{note}</p>}
       {steps?.length > 0 && <p className="answer-steps muted">How Gemini looked: {steps.map(stepText).join(" · ")}</p>}
+      {turn.plan && <PlanLine plan={turn.plan} />}
 
       {result.label === "none" ? (
         <NoEvidence result={result} lit={lit} onLight={onLight} />
@@ -350,6 +369,66 @@ function Answer({ turn, lit, onLight, onFocusTurn, onAsk }) {
   );
 }
 
+function PlanLine({ plan }) {
+  if (!plan?.question_type || plan.by === "unavailable") return null;
+  return (
+    <p className="answer-steps muted">
+      Sorted as {TYPE_TEXT[plan.question_type] || plan.question_type} ({plan.by === "gemini" ? "by Gemini, checked against a fixed schema" : "by word rules"}).
+    </p>
+  );
+}
+
+// A show_sources reply: for each card, the file and the exact rows it was built from, read from disk by the
+// server (business/ask/sources.py) and copied here as the file writes them; no AI writes any of it.
+function SourceRows({ turn, onFocusTurn }) {
+  const list = turn.sources || [];
+  return (
+    <div className="answer source-rows" onMouseEnter={onFocusTurn}>
+      <div className="answer-head">
+        <span className="verdict verified"><span>Where the data comes from</span></span>
+        <span className="answer-by muted">Rows copied from the data files on the server; nothing here is written by AI</span>
+      </div>
+      {turn.steps?.length > 0 && <p className="answer-steps muted">How it looked: {turn.steps.map(stepText).join(" · ")}</p>}
+      {turn.plan && <PlanLine plan={turn.plan} />}
+      {!list.length && <p className="muted">{turn.why || "Nothing in the data matches this."}</p>}
+      {list.map((s, i) => (
+        <section key={s.id || i} className="rows-card">
+          <p className="rows-title"><span className="src-n">{i + 1}</span> {s.title}</p>
+          {s.error ? (
+            <p className="answer-warn">{ROW_ERROR[s.error] || "The rows behind this passage couldn't be read."} Reference: {s.ref}</p>
+          ) : (
+            <>
+              <p className="rows-file"><code>{s.file}</code> · {s.picked} · {s.total.toLocaleString("en-US")} {s.total === 1 ? "row" : "rows"}{s.total > s.rows.length ? `, first ${s.rows.length} shown` : ""}</p>
+              {s.numbers?.checked > 0 && (
+                <p className={`rows-check ${s.numbers.found === s.numbers.checked ? "ok" : "partial"}`}>
+                  {s.numbers.found === s.numbers.checked
+                    ? `All ${s.numbers.checked} numbers in this passage are in these rows.`
+                    : `${s.numbers.found} of ${s.numbers.checked} numbers in this passage are in these rows; the others (${s.numbers.missing.join(", ")}) are worked out from several rows, or the file changed since the index was built.`}
+                </p>
+              )}
+              <div className="rows-scroll">
+                {s.rows.map((r) => (
+                  <details key={r.row} className="row" open={s.rows.length <= 2}>
+                    <summary>Row {r.row.toLocaleString("en-US")}</summary>
+                    <dl>{Object.entries(r.values).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+                  </details>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+const ROW_ERROR = {
+  file_missing: "The file behind this passage isn't on the server.",
+  no_rows: "The file no longer has the rows this passage was built from: it changed since the index was built.",
+  unreadable: "The rows behind this passage couldn't be read.",
+  unsupported: "This kind of passage has no rows to show.",
+};
+
 function NoEvidence({ result, lit, onLight }) {
   return (
     <div className="none-body">
@@ -372,9 +451,10 @@ function Sources({ turn, lit, setLit }) {
   const hits = turn?.retrieval?.hits || [];
   const r = turn?.result;
   const cited = useMemo(() => {
+    if (turn?.type === "show_sources") return new Set(hits.map((_, i) => `S${i + 1}`));
     if (!r) return new Set();
     return new Set([...r.claims, ...(r.why || [])].flatMap((c) => c.sources));
-  }, [r]);
+  }, [r, turn?.type, hits]);
   const terms = useMemo(() => new Set([...(turn?.retrieval?.terms || [])]), [turn]);
   const list = hits.map((h, i) => ({ h, sid: `S${i + 1}` })).filter(({ sid }) => showAll || cited.has(sid));
 

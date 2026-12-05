@@ -33,6 +33,8 @@ You work in steps, with tools:
 Rules for the answer:
 1. Use ONLY passages your tools returned. Do not use anything you know from elsewhere, even if you are sure it is true.
 2. Every statement cites the id(s) of the passages it comes from in "sources", e.g. ["S2"]. One statement = one sentence.
+   Each statement says what its cited passages say, in their words (theme names, game names, numbers). Do not write
+   summary statements about passages you do not cite, such as "individual games vary" or "many games mention this".
 3. Copy numbers exactly as the passages write them (keep "1,512,377", "4.59", "75.1%"). Do not add, average, convert or estimate new numbers.
 4. Reviews are single players' opinions: write "a player says..." or "players complain...", never state an opinion as fact.
 5. If the passages only say the thing asked for is "not published", missing or has no source, set answerable to false and keep just those statements (with their sources) to explain what the data lacks. Exception: if the question asks whether it is known, published or available, answer it normally.
@@ -86,11 +88,13 @@ export const TOOL_DECLARATIONS = [
 /**
  * @param {object} index  buildIndex() output
  * @param {string} question
- * @param {{callModel: Function, history?: {q, answer}[], prevEntities?: string[], maxSteps?: number, signal?: AbortSignal}} opts
+ * @param {{callModel: Function, history?: {q, answer}[], prevEntities?: string[], maxSteps?: number, signal?: AbortSignal,
+ *          embed?: (text: string) => Promise<Float32Array>, mode?: string}} opts
+ *   embed: the question embedder (dense.js), for hybrid search; without it every search is BM25
  * @returns {Promise<{result, hits: {chunk}[], steps: object[], entities: string[], terms: string[], enough: boolean,
  *                    usage: {calls, in, out}, stopped: null|"step_limit"|"no_tool_call"}>}
  */
-export async function runAgent(index, question, { callModel, history = [], prevEntities = [], maxSteps = 6, signal } = {}) {
+export async function runAgent(index, question, { callModel, history = [], prevEntities = [], maxSteps = 6, signal, embed = null, mode } = {}) {
   const hits = [];
   const ids = new Map(); // card id -> "S3"
   const steps = [];
@@ -100,10 +104,11 @@ export async function runAgent(index, question, { callModel, history = [], prevE
     return ids.get(chunk.id);
   };
 
-  const searchFor = (query, n) => {
+  const vectorFor = async (q) => (embed ? (await embed(q)) : null);
+  const searchFor = async (query, n) => {
     const q = String(query || "").trim();
     if (!q) return { error: "query is empty" };
-    const r = search(index, q, { prevEntities });
+    const r = search(index, q, { prevEntities, qvec: await vectorFor(q), mode });
     if (r.enough) found = true;
     const passages = r.hits.slice(0, n).map((h) => {
       const c = h.chunk;
@@ -127,7 +132,7 @@ export async function runAgent(index, question, { callModel, history = [], prevE
   };
 
   // the agent never starts with less than search-only mode has: the question's own search comes first
-  const first = searchFor(question, FIRST_SEARCH);
+  const first = await searchFor(question, FIRST_SEARCH);
   const past = history.slice(-2).map((t) => `Q: ${t.q}\nA: ${t.answer || "(no answer)"}`).join("\n");
   const contents = [{
     role: "user",
@@ -159,25 +164,24 @@ export async function runAgent(index, question, { callModel, history = [], prevE
       continue;
     }
     if (done) { final = done.args || {}; break; }
-    contents.push({
-      role: "user",
-      parts: calls.map((c) => {
-        let response;
-        if (!tools[c.name]) response = { error: `unknown tool ${c.name}` };
-        else if (++toolCalls > MAX_TOOL_CALLS) response = { error: "Search limit reached: call answer now with what you have." };
-        else response = tools[c.name](c.args || {});
-        return { functionResponse: { name: c.name, response, ...(c.id ? { id: c.id } : {}) } };
-      }),
-    });
+    const parts = []; // one tool at a time, so passage ids (S1, S2…) are given in the order the calls were made
+    for (const c of calls) {
+      let response;
+      if (!tools[c.name]) response = { error: `unknown tool ${c.name}` };
+      else if (++toolCalls > MAX_TOOL_CALLS) response = { error: "Search limit reached: call answer now with what you have." };
+      else response = await tools[c.name](c.args || {});
+      parts.push({ functionResponse: { name: c.name, response, ...(c.id ? { id: c.id } : {}) } });
+    }
+    contents.push({ role: "user", parts });
     if (last) stopped = "step_limit";
   }
 
-  const base = search(index, question, { prevEntities });
+  const base = search(index, question, { prevEntities, qvec: await vectorFor(question), mode });
   const result = verifyAnswer(final, hits, { enough: found, why: "no search found passages that cover the question" }, index);
   // what a follow-up's "it" can refer to: the question's own names plus the games the answer cited
   // (after "which game has the most ratings?", "it" is the game in the answer)
   const cited = result.claims.flatMap((c) => c.sources).map((s) => hits[Number(s.slice(1)) - 1]?.chunk).filter(Boolean);
   const games = [...new Set(cited.flatMap((c) => c.entities || []).filter((e) => e.startsWith("game:")))].slice(0, 3);
   const entities = [...new Set([...base.entities, ...games])];
-  return { result, hits, steps, entities, terms: base.terms, enough: found, usage, stopped };
+  return { result, hits, steps, entities, terms: base.terms, enough: found, usage, stopped, search: base.mode };
 }

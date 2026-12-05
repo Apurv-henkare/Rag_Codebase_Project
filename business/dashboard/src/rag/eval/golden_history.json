@@ -1,0 +1,2876 @@
+[
+ {
+  "date": "2026-12-05T15:27:00.160Z",
+  "commit": "589baf9",
+  "index": "2026-11-28",
+  "split": "dev",
+  "kind": "classify",
+  "questions": 132,
+  "calls": 132,
+  "all": {
+   "n": 132,
+   "type_ok": 1,
+   "by_gemini": 1,
+   "points_back": 1
+  },
+  "confusion": {
+   "answer": {
+    "answer": 108
+   },
+   "show_sources": {
+    "show_sources": 15
+   },
+   "out_of_scope": {
+    "out_of_scope": 6
+   },
+   "out_of_scope|answer": {
+    "out_of_scope": 2,
+    "answer": 1
+   }
+  }
+ },
+ {
+  "date": "2026-12-05T16:14:49.525Z",
+  "commit": "589baf9",
+  "index": "2026-11-28",
+  "split": "dev",
+  "kind": "agent",
+  "mode": "hybrid",
+  "vectors": "minilm",
+  "model": "gemini-3.1-flash-lite",
+  "questions": 132,
+  "failed": 0,
+  "usage": {
+   "calls": 141,
+   "in": 649791,
+   "out": 18610
+  },
+  "all": {
+   "n": 132,
+   "type_ok": 1,
+   "seconds": 1.668,
+   "calls": 1.068
+  },
+  "answer": {
+   "n": 108,
+   "type_ok": 1,
+   "seconds": 1.988,
+   "calls": 1.278,
+   "answered": 0.898,
+   "verified": 0.722,
+   "facts": 0.906,
+   "cites_gold": 0.853
+  },
+  "sources": {
+   "n": 15,
+   "type_ok": 1,
+   "seconds": 0.117,
+   "calls": 0,
+   "shown": 0.733,
+   "gold_card": 0.667,
+   "gold_first": 0.533,
+   "right_file": 0.667,
+   "rows_read": 0.667,
+   "numbers_match": 0.533
+  },
+  "refuse": {
+   "n": 9,
+   "type_ok": 1,
+   "seconds": 0.419,
+   "calls": 0.333,
+   "refused": 1
+  },
+  "groups": {
+   "game facts": {
+    "n": 12,
+    "type_ok": 1,
+    "seconds": 1.678,
+    "calls": 1,
+    "answered": 0.917,
+    "verified": 0.917,
+    "facts": 0.917,
+    "cites_gold": 0.917
+   },
+   "game opinions": {
+    "n": 11,
+    "type_ok": 1,
+    "seconds": 1.826,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.455,
+    "cites_gold": 1
+   },
+   "general opinions": {
+    "n": 9,
+    "type_ok": 1,
+    "seconds": 2.565,
+    "calls": 1.444,
+    "answered": 0.778,
+    "verified": 0.333,
+    "cites_gold": 0.778
+   },
+   "paraphrases": {
+    "n": 12,
+    "type_ok": 1,
+    "seconds": 3.291,
+    "calls": 2.25,
+    "answered": 0.667,
+    "verified": 0.5,
+    "cites_gold": 0.583
+   },
+   "group themes": {
+    "n": 9,
+    "type_ok": 1,
+    "seconds": 1.562,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.556,
+    "cites_gold": 0.889
+   },
+   "places": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.477,
+    "calls": 1,
+    "answered": 1,
+    "verified": 1,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "trends": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 1.612,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.833,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "money": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.966,
+    "calls": 1.25,
+    "answered": 1,
+    "verified": 1,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "catalogue": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 1.314,
+    "calls": 1,
+    "answered": 1,
+    "verified": 1,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "not published": {
+    "n": 5,
+    "type_ok": 1,
+    "seconds": 1.452,
+    "calls": 1,
+    "answered": 0.6,
+    "verified": 0.6,
+    "facts": 1,
+    "cites_gold": 0.6
+   },
+   "models and method": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.696,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.875,
+    "facts": 0.5,
+    "cites_gold": 0.875
+   },
+   "rankings": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 2.365,
+    "calls": 1.833,
+    "answered": 1,
+    "verified": 1,
+    "facts": 0.833
+   },
+   "comparisons": {
+    "n": 5,
+    "type_ok": 1,
+    "seconds": 2.709,
+    "calls": 1.8,
+    "answered": 0.8,
+    "verified": 0.8,
+    "facts": 0.5,
+    "cites_gold": 0.6
+   },
+   "follow-ups": {
+    "n": 3,
+    "type_ok": 1,
+    "seconds": 1.402,
+    "calls": 1,
+    "answered": 0.667,
+    "verified": 0.333,
+    "facts": 0.667,
+    "cites_gold": 0.667
+   }
+  }
+ },
+ {
+  "date": "2026-12-05T16:17:22.290Z",
+  "commit": "589baf9",
+  "index": "2026-11-28",
+  "split": "dev",
+  "kind": "baseline",
+  "model": "gemini-3.1-flash-lite",
+  "questions": 53,
+  "all": {
+   "n": 53,
+   "facts": 0.283
+  },
+  "groups": {
+   "game facts": {
+    "n": 12,
+    "facts": 0.167
+   },
+   "places": {
+    "n": 7,
+    "facts": 0.429
+   },
+   "trends": {
+    "n": 4,
+    "facts": 0
+   },
+   "money": {
+    "n": 8,
+    "facts": 0.25
+   },
+   "catalogue": {
+    "n": 5,
+    "facts": 1
+   },
+   "not published": {
+    "n": 4,
+    "facts": 0
+   },
+   "models and method": {
+    "n": 2,
+    "facts": 0
+   },
+   "rankings": {
+    "n": 6,
+    "facts": 0.333
+   },
+   "comparisons": {
+    "n": 2,
+    "facts": 0
+   },
+   "follow-ups": {
+    "n": 3,
+    "facts": 0.333
+   }
+  }
+ },
+ {
+  "date": "2026-12-05T16:17:50.782Z",
+  "commit": "589baf9",
+  "index": "2026-11-28",
+  "split": "dev",
+  "kind": "search",
+  "questions": 114,
+  "runs": [
+   {
+    "vectors": null,
+    "mode": "bm25",
+    "all": {
+     "n": 114,
+     "hit1": 0.754,
+     "hit3": 0.868,
+     "hit5": 0.877,
+     "hit12": 0.904,
+     "mrr": 0.809,
+     "ndcg": 0.814,
+     "recall": 0.869
+    },
+    "groups": {
+     "game facts": {
+      "n": 12,
+      "hit1": 0.583,
+      "hit3": 0.833,
+      "hit5": 0.833,
+      "hit12": 0.917,
+      "mrr": 0.718,
+      "ndcg": 0.768,
+      "recall": 0.917
+     },
+     "game opinions": {
+      "n": 11,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.981,
+      "recall": 1
+     },
+     "general opinions": {
+      "n": 9,
+      "hit1": 0.889,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.926,
+      "ndcg": 0.888,
+      "recall": 0.815
+     },
+     "paraphrases": {
+      "n": 12,
+      "hit1": 0.333,
+      "hit3": 0.333,
+      "hit5": 0.333,
+      "hit12": 0.417,
+      "mrr": 0.34,
+      "ndcg": 0.289,
+      "recall": 0.271
+     },
+     "group themes": {
+      "n": 9,
+      "hit1": 0.778,
+      "hit3": 0.889,
+      "hit5": 0.889,
+      "hit12": 0.889,
+      "mrr": 0.815,
+      "ndcg": 0.833,
+      "recall": 0.889
+     },
+     "places": {
+      "n": 8,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.988,
+      "recall": 1
+     },
+     "trends": {
+      "n": 6,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "money": {
+      "n": 8,
+      "hit1": 0.75,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.854,
+      "ndcg": 0.891,
+      "recall": 1
+     },
+     "catalogue": {
+      "n": 6,
+      "hit1": 0.833,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.917,
+      "ndcg": 0.938,
+      "recall": 1
+     },
+     "not published": {
+      "n": 5,
+      "hit1": 0.8,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.9,
+      "ndcg": 0.897,
+      "recall": 1
+     },
+     "models and method": {
+      "n": 8,
+      "hit1": 0.75,
+      "hit3": 0.875,
+      "hit5": 0.875,
+      "hit12": 0.875,
+      "mrr": 0.792,
+      "ndcg": 0.813,
+      "recall": 0.875
+     },
+     "comparisons": {
+      "n": 5,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.906,
+      "recall": 0.9
+     },
+     "follow-ups": {
+      "n": 3,
+      "hit1": 0.333,
+      "hit3": 0.667,
+      "hit5": 0.667,
+      "hit12": 0.667,
+      "mrr": 0.5,
+      "ndcg": 0.564,
+      "recall": 0.667
+     },
+     "show sources": {
+      "n": 12,
+      "hit1": 0.667,
+      "hit3": 0.833,
+      "hit5": 0.917,
+      "hit12": 1,
+      "mrr": 0.769,
+      "ndcg": 0.825,
+      "recall": 1
+     }
+    }
+   },
+   {
+    "vectors": "minilm",
+    "mode": "dense",
+    "all": {
+     "n": 114,
+     "hit1": 0.535,
+     "hit3": 0.658,
+     "hit5": 0.772,
+     "hit12": 0.842,
+     "mrr": 0.623,
+     "ndcg": 0.651,
+     "recall": 0.782
+    },
+    "groups": {
+     "game facts": {
+      "n": 12,
+      "hit1": 0.333,
+      "hit3": 0.583,
+      "hit5": 0.833,
+      "hit12": 1,
+      "mrr": 0.499,
+      "ndcg": 0.627,
+      "recall": 1
+     },
+     "game opinions": {
+      "n": 11,
+      "hit1": 0,
+      "hit3": 0,
+      "hit5": 0.273,
+      "hit12": 0.636,
+      "mrr": 0.117,
+      "ndcg": 0.225,
+      "recall": 0.576
+     },
+     "general opinions": {
+      "n": 9,
+      "hit1": 0.667,
+      "hit3": 0.889,
+      "hit5": 0.889,
+      "hit12": 0.889,
+      "mrr": 0.759,
+      "ndcg": 0.722,
+      "recall": 0.722
+     },
+     "paraphrases": {
+      "n": 12,
+      "hit1": 0.25,
+      "hit3": 0.5,
+      "hit5": 0.833,
+      "hit12": 0.833,
+      "mrr": 0.432,
+      "ndcg": 0.498,
+      "recall": 0.667
+     },
+     "group themes": {
+      "n": 9,
+      "hit1": 0.556,
+      "hit3": 0.667,
+      "hit5": 0.778,
+      "hit12": 0.778,
+      "mrr": 0.633,
+      "ndcg": 0.611,
+      "recall": 0.611
+     },
+     "places": {
+      "n": 8,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.978,
+      "recall": 0.938
+     },
+     "trends": {
+      "n": 6,
+      "hit1": 0.833,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.917,
+      "ndcg": 0.938,
+      "recall": 1
+     },
+     "money": {
+      "n": 8,
+      "hit1": 0.875,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.938,
+      "ndcg": 0.954,
+      "recall": 1
+     },
+     "catalogue": {
+      "n": 6,
+      "hit1": 0.667,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.806,
+      "ndcg": 0.855,
+      "recall": 1
+     },
+     "not published": {
+      "n": 5,
+      "hit1": 0.4,
+      "hit3": 0.4,
+      "hit5": 0.6,
+      "hit12": 0.8,
+      "mrr": 0.475,
+      "ndcg": 0.484,
+      "recall": 0.733
+     },
+     "models and method": {
+      "n": 8,
+      "hit1": 0.75,
+      "hit3": 0.875,
+      "hit5": 0.875,
+      "hit12": 0.875,
+      "mrr": 0.813,
+      "ndcg": 0.829,
+      "recall": 0.875
+     },
+     "comparisons": {
+      "n": 5,
+      "hit1": 0.4,
+      "hit3": 0.4,
+      "hit5": 0.4,
+      "hit12": 0.4,
+      "mrr": 0.4,
+      "ndcg": 0.287,
+      "recall": 0.333
+     },
+     "follow-ups": {
+      "n": 3,
+      "hit1": 0,
+      "hit3": 0,
+      "hit5": 0,
+      "hit12": 0,
+      "mrr": 0,
+      "ndcg": 0,
+      "recall": 0
+     },
+     "show sources": {
+      "n": 12,
+      "hit1": 0.75,
+      "hit3": 0.75,
+      "hit5": 0.833,
+      "hit12": 0.917,
+      "mrr": 0.781,
+      "ndcg": 0.796,
+      "recall": 0.917
+     }
+    }
+   },
+   {
+    "vectors": "minilm",
+    "mode": "rrf",
+    "all": {
+     "n": 114,
+     "hit1": 0.693,
+     "hit3": 0.851,
+     "hit5": 0.886,
+     "hit12": 0.93,
+     "mrr": 0.781,
+     "ndcg": 0.799,
+     "recall": 0.887
+    },
+    "groups": {
+     "game facts": {
+      "n": 12,
+      "hit1": 0.583,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.764,
+      "ndcg": 0.824,
+      "recall": 0.958
+     },
+     "game opinions": {
+      "n": 11,
+      "hit1": 0.455,
+      "hit3": 0.636,
+      "hit5": 0.818,
+      "hit12": 1,
+      "mrr": 0.621,
+      "ndcg": 0.714,
+      "recall": 1
+     },
+     "general opinions": {
+      "n": 9,
+      "hit1": 0.889,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.944,
+      "ndcg": 0.894,
+      "recall": 0.815
+     },
+     "paraphrases": {
+      "n": 12,
+      "hit1": 0.417,
+      "hit3": 0.417,
+      "hit5": 0.417,
+      "hit12": 0.583,
+      "mrr": 0.435,
+      "ndcg": 0.383,
+      "recall": 0.396
+     },
+     "group themes": {
+      "n": 9,
+      "hit1": 0.667,
+      "hit3": 0.778,
+      "hit5": 0.889,
+      "hit12": 0.889,
+      "mrr": 0.744,
+      "ndcg": 0.78,
+      "recall": 0.889
+     },
+     "places": {
+      "n": 8,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.988,
+      "recall": 1
+     },
+     "trends": {
+      "n": 6,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "money": {
+      "n": 8,
+      "hit1": 0.875,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.938,
+      "ndcg": 0.954,
+      "recall": 1
+     },
+     "catalogue": {
+      "n": 6,
+      "hit1": 0.833,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.917,
+      "ndcg": 0.938,
+      "recall": 1
+     },
+     "not published": {
+      "n": 5,
+      "hit1": 0.6,
+      "hit3": 0.8,
+      "hit5": 0.8,
+      "hit12": 1,
+      "mrr": 0.695,
+      "ndcg": 0.729,
+      "recall": 1
+     },
+     "models and method": {
+      "n": 8,
+      "hit1": 0.875,
+      "hit3": 0.875,
+      "hit5": 0.875,
+      "hit12": 0.875,
+      "mrr": 0.875,
+      "ndcg": 0.875,
+      "recall": 0.875
+     },
+     "comparisons": {
+      "n": 5,
+      "hit1": 0.6,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.8,
+      "ndcg": 0.815,
+      "recall": 0.9
+     },
+     "follow-ups": {
+      "n": 3,
+      "hit1": 0,
+      "hit3": 0.333,
+      "hit5": 0.667,
+      "hit12": 0.667,
+      "mrr": 0.25,
+      "ndcg": 0.375,
+      "recall": 0.667
+     },
+     "show sources": {
+      "n": 12,
+      "hit1": 0.75,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.861,
+      "ndcg": 0.887,
+      "recall": 1
+     }
+    }
+   },
+   {
+    "vectors": "minilm",
+    "mode": "rrf_prior",
+    "all": {
+     "n": 114,
+     "hit1": 0.737,
+     "hit3": 0.877,
+     "hit5": 0.904,
+     "hit12": 0.93,
+     "mrr": 0.811,
+     "ndcg": 0.825,
+     "recall": 0.895
+    },
+    "groups": {
+     "game facts": {
+      "n": 12,
+      "hit1": 0.583,
+      "hit3": 0.917,
+      "hit5": 0.917,
+      "hit12": 0.917,
+      "mrr": 0.736,
+      "ndcg": 0.797,
+      "recall": 0.917
+     },
+     "game opinions": {
+      "n": 11,
+      "hit1": 0.909,
+      "hit3": 0.909,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.932,
+      "ndcg": 0.932,
+      "recall": 1
+     },
+     "general opinions": {
+      "n": 9,
+      "hit1": 0.889,
+      "hit3": 0.889,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.917,
+      "ndcg": 0.876,
+      "recall": 0.815
+     },
+     "paraphrases": {
+      "n": 12,
+      "hit1": 0.333,
+      "hit3": 0.417,
+      "hit5": 0.417,
+      "hit12": 0.667,
+      "mrr": 0.4,
+      "ndcg": 0.403,
+      "recall": 0.521
+     },
+     "group themes": {
+      "n": 9,
+      "hit1": 0.667,
+      "hit3": 0.889,
+      "hit5": 0.889,
+      "hit12": 0.889,
+      "mrr": 0.778,
+      "ndcg": 0.807,
+      "recall": 0.889
+     },
+     "places": {
+      "n": 8,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.988,
+      "recall": 1
+     },
+     "trends": {
+      "n": 6,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "money": {
+      "n": 8,
+      "hit1": 0.75,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.875,
+      "ndcg": 0.908,
+      "recall": 1
+     },
+     "catalogue": {
+      "n": 6,
+      "hit1": 0.833,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.917,
+      "ndcg": 0.938,
+      "recall": 1
+     },
+     "not published": {
+      "n": 5,
+      "hit1": 0.6,
+      "hit3": 0.8,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.74,
+      "ndcg": 0.774,
+      "recall": 1
+     },
+     "models and method": {
+      "n": 8,
+      "hit1": 0.875,
+      "hit3": 0.875,
+      "hit5": 0.875,
+      "hit12": 0.875,
+      "mrr": 0.875,
+      "ndcg": 0.875,
+      "recall": 0.875
+     },
+     "comparisons": {
+      "n": 5,
+      "hit1": 0.8,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.867,
+      "ndcg": 0.849,
+      "recall": 0.9
+     },
+     "follow-ups": {
+      "n": 3,
+      "hit1": 0,
+      "hit3": 0.667,
+      "hit5": 0.667,
+      "hit12": 0.667,
+      "mrr": 0.278,
+      "ndcg": 0.398,
+      "recall": 0.667
+     },
+     "show sources": {
+      "n": 12,
+      "hit1": 0.833,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.917,
+      "ndcg": 0.928,
+      "recall": 1
+     }
+    }
+   },
+   {
+    "vectors": "minilm",
+    "mode": "hybrid",
+    "all": {
+     "n": 114,
+     "hit1": 0.763,
+     "hit3": 0.877,
+     "hit5": 0.886,
+     "hit12": 0.93,
+     "mrr": 0.825,
+     "ndcg": 0.831,
+     "recall": 0.895
+    },
+    "groups": {
+     "game facts": {
+      "n": 12,
+      "hit1": 0.583,
+      "hit3": 0.833,
+      "hit5": 0.833,
+      "hit12": 0.917,
+      "mrr": 0.718,
+      "ndcg": 0.768,
+      "recall": 0.917
+     },
+     "game opinions": {
+      "n": 11,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.98,
+      "recall": 1
+     },
+     "general opinions": {
+      "n": 9,
+      "hit1": 0.889,
+      "hit3": 0.889,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.917,
+      "ndcg": 0.877,
+      "recall": 0.815
+     },
+     "paraphrases": {
+      "n": 12,
+      "hit1": 0.333,
+      "hit3": 0.333,
+      "hit5": 0.333,
+      "hit12": 0.667,
+      "mrr": 0.373,
+      "ndcg": 0.37,
+      "recall": 0.521
+     },
+     "group themes": {
+      "n": 9,
+      "hit1": 0.667,
+      "hit3": 0.889,
+      "hit5": 0.889,
+      "hit12": 0.889,
+      "mrr": 0.778,
+      "ndcg": 0.807,
+      "recall": 0.889
+     },
+     "places": {
+      "n": 8,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.99,
+      "recall": 1
+     },
+     "trends": {
+      "n": 6,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "money": {
+      "n": 8,
+      "hit1": 0.75,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.854,
+      "ndcg": 0.891,
+      "recall": 1
+     },
+     "catalogue": {
+      "n": 6,
+      "hit1": 0.833,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.917,
+      "ndcg": 0.938,
+      "recall": 1
+     },
+     "not published": {
+      "n": 5,
+      "hit1": 0.8,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.9,
+      "ndcg": 0.897,
+      "recall": 1
+     },
+     "models and method": {
+      "n": 8,
+      "hit1": 0.875,
+      "hit3": 0.875,
+      "hit5": 0.875,
+      "hit12": 0.875,
+      "mrr": 0.875,
+      "ndcg": 0.875,
+      "recall": 0.875
+     },
+     "comparisons": {
+      "n": 5,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.905,
+      "recall": 0.9
+     },
+     "follow-ups": {
+      "n": 3,
+      "hit1": 0.333,
+      "hit3": 0.667,
+      "hit5": 0.667,
+      "hit12": 0.667,
+      "mrr": 0.5,
+      "ndcg": 0.564,
+      "recall": 0.667
+     },
+     "show sources": {
+      "n": 12,
+      "hit1": 0.75,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.861,
+      "ndcg": 0.898,
+      "recall": 1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "date": "2026-12-05T16:18:01.732Z",
+  "commit": "589baf9",
+  "index": "2026-11-28",
+  "split": "test",
+  "kind": "search",
+  "questions": 34,
+  "runs": [
+   {
+    "vectors": null,
+    "mode": "bm25",
+    "all": {
+     "n": 34,
+     "hit1": 0.676,
+     "hit3": 0.735,
+     "hit5": 0.824,
+     "hit12": 0.824,
+     "mrr": 0.722,
+     "ndcg": 0.736,
+     "recall": 0.803
+    },
+    "groups": {
+     "game facts": {
+      "n": 4,
+      "hit1": 0.5,
+      "hit3": 0.75,
+      "hit5": 0.75,
+      "hit12": 0.75,
+      "mrr": 0.625,
+      "ndcg": 0.658,
+      "recall": 0.75
+     },
+     "game opinions": {
+      "n": 3,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.942,
+      "recall": 0.833
+     },
+     "general opinions": {
+      "n": 3,
+      "hit1": 0.667,
+      "hit3": 0.667,
+      "hit5": 0.667,
+      "hit12": 0.667,
+      "mrr": 0.667,
+      "ndcg": 0.667,
+      "recall": 0.667
+     },
+     "paraphrases": {
+      "n": 4,
+      "hit1": 0.25,
+      "hit3": 0.5,
+      "hit5": 0.75,
+      "hit12": 0.75,
+      "mrr": 0.396,
+      "ndcg": 0.498,
+      "recall": 0.75
+     },
+     "group themes": {
+      "n": 3,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "places": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 0.5,
+      "hit5": 0.5,
+      "hit12": 0.5,
+      "mrr": 0.5,
+      "ndcg": 0.5,
+      "recall": 0.5
+     },
+     "trends": {
+      "n": 2,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "money": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 0.5,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.625,
+      "ndcg": 0.715,
+      "recall": 1
+     },
+     "catalogue": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 0.5,
+      "hit5": 0.5,
+      "hit12": 0.5,
+      "mrr": 0.5,
+      "ndcg": 0.5,
+      "recall": 0.5
+     },
+     "not published": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "models and method": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 0.5,
+      "hit5": 0.5,
+      "hit12": 0.5,
+      "mrr": 0.5,
+      "ndcg": 0.5,
+      "recall": 0.5
+     },
+     "comparisons": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.904,
+      "recall": 0.8
+     },
+     "follow-ups": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "show sources": {
+      "n": 4,
+      "hit1": 0.75,
+      "hit3": 0.75,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.8,
+      "ndcg": 0.809,
+      "recall": 1
+     }
+    }
+   },
+   {
+    "vectors": "minilm",
+    "mode": "dense",
+    "all": {
+     "n": 34,
+     "hit1": 0.382,
+     "hit3": 0.618,
+     "hit5": 0.676,
+     "hit12": 0.824,
+     "mrr": 0.521,
+     "ndcg": 0.579,
+     "recall": 0.768
+    },
+    "groups": {
+     "game facts": {
+      "n": 4,
+      "hit1": 0,
+      "hit3": 0.5,
+      "hit5": 0.75,
+      "hit12": 1,
+      "mrr": 0.313,
+      "ndcg": 0.479,
+      "recall": 1
+     },
+     "game opinions": {
+      "n": 3,
+      "hit1": 0,
+      "hit3": 0,
+      "hit5": 0,
+      "hit12": 1,
+      "mrr": 0.131,
+      "ndcg": 0.288,
+      "recall": 0.833
+     },
+     "general opinions": {
+      "n": 3,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "paraphrases": {
+      "n": 4,
+      "hit1": 0.25,
+      "hit3": 0.5,
+      "hit5": 0.5,
+      "hit12": 0.5,
+      "mrr": 0.375,
+      "ndcg": 0.408,
+      "recall": 0.5
+     },
+     "group themes": {
+      "n": 3,
+      "hit1": 0.333,
+      "hit3": 0.667,
+      "hit5": 0.667,
+      "hit12": 0.667,
+      "mrr": 0.5,
+      "ndcg": 0.507,
+      "recall": 0.5
+     },
+     "places": {
+      "n": 2,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "trends": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 0.5,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.625,
+      "ndcg": 0.715,
+      "recall": 1
+     },
+     "money": {
+      "n": 2,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.972,
+      "recall": 1
+     },
+     "catalogue": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.75,
+      "ndcg": 0.815,
+      "recall": 1
+     },
+     "not published": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "models and method": {
+      "n": 2,
+      "hit1": 0,
+      "hit3": 0.5,
+      "hit5": 0.5,
+      "hit12": 0.5,
+      "mrr": 0.167,
+      "ndcg": 0.25,
+      "recall": 0.5
+     },
+     "comparisons": {
+      "n": 1,
+      "hit1": 0,
+      "hit3": 0,
+      "hit5": 0,
+      "hit12": 1,
+      "mrr": 0.167,
+      "ndcg": 0.294,
+      "recall": 0.6
+     },
+     "follow-ups": {
+      "n": 1,
+      "hit1": 0,
+      "hit3": 0,
+      "hit5": 0,
+      "hit12": 0,
+      "mrr": 0,
+      "ndcg": 0,
+      "recall": 0
+     },
+     "show sources": {
+      "n": 4,
+      "hit1": 0.25,
+      "hit3": 0.75,
+      "hit5": 0.75,
+      "hit12": 0.75,
+      "mrr": 0.458,
+      "ndcg": 0.484,
+      "recall": 0.625
+     }
+    }
+   },
+   {
+    "vectors": "minilm",
+    "mode": "rrf",
+    "all": {
+     "n": 34,
+     "hit1": 0.588,
+     "hit3": 0.824,
+     "hit5": 0.912,
+     "hit12": 0.941,
+     "mrr": 0.711,
+     "ndcg": 0.752,
+     "recall": 0.915
+    },
+    "groups": {
+     "game facts": {
+      "n": 4,
+      "hit1": 0.5,
+      "hit3": 0.75,
+      "hit5": 0.75,
+      "hit12": 1,
+      "mrr": 0.65,
+      "ndcg": 0.73,
+      "recall": 1
+     },
+     "game opinions": {
+      "n": 3,
+      "hit1": 0.333,
+      "hit3": 0.667,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.583,
+      "ndcg": 0.612,
+      "recall": 0.833
+     },
+     "general opinions": {
+      "n": 3,
+      "hit1": 0.667,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.833,
+      "ndcg": 0.877,
+      "recall": 1
+     },
+     "paraphrases": {
+      "n": 4,
+      "hit1": 0.25,
+      "hit3": 0.5,
+      "hit5": 0.75,
+      "hit12": 0.75,
+      "mrr": 0.396,
+      "ndcg": 0.507,
+      "recall": 0.75
+     },
+     "group themes": {
+      "n": 3,
+      "hit1": 0.667,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.833,
+      "ndcg": 0.865,
+      "recall": 1
+     },
+     "places": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.667,
+      "ndcg": 0.75,
+      "recall": 1
+     },
+     "trends": {
+      "n": 2,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "money": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.667,
+      "ndcg": 0.75,
+      "recall": 1
+     },
+     "catalogue": {
+      "n": 2,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "not published": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "models and method": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 0.5,
+      "hit5": 0.5,
+      "hit12": 0.5,
+      "mrr": 0.5,
+      "ndcg": 0.5,
+      "recall": 0.5
+     },
+     "comparisons": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.75,
+      "recall": 0.6
+     },
+     "follow-ups": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "show sources": {
+      "n": 4,
+      "hit1": 0.5,
+      "hit3": 0.75,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.646,
+      "ndcg": 0.702,
+      "recall": 1
+     }
+    }
+   },
+   {
+    "vectors": "minilm",
+    "mode": "rrf_prior",
+    "all": {
+     "n": 34,
+     "hit1": 0.618,
+     "hit3": 0.853,
+     "hit5": 0.941,
+     "hit12": 0.971,
+     "mrr": 0.744,
+     "ndcg": 0.783,
+     "recall": 0.929
+    },
+    "groups": {
+     "game facts": {
+      "n": 4,
+      "hit1": 0.5,
+      "hit3": 0.75,
+      "hit5": 0.75,
+      "hit12": 1,
+      "mrr": 0.648,
+      "ndcg": 0.727,
+      "recall": 1
+     },
+     "game opinions": {
+      "n": 3,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.942,
+      "recall": 0.833
+     },
+     "general opinions": {
+      "n": 3,
+      "hit1": 0.667,
+      "hit3": 0.667,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.733,
+      "ndcg": 0.796,
+      "recall": 1
+     },
+     "paraphrases": {
+      "n": 4,
+      "hit1": 0,
+      "hit3": 0.75,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.438,
+      "ndcg": 0.569,
+      "recall": 0.875
+     },
+     "group themes": {
+      "n": 3,
+      "hit1": 0.667,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.833,
+      "ndcg": 0.877,
+      "recall": 1
+     },
+     "places": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.667,
+      "ndcg": 0.75,
+      "recall": 1
+     },
+     "trends": {
+      "n": 2,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "money": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 0.5,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.625,
+      "ndcg": 0.715,
+      "recall": 1
+     },
+     "catalogue": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.667,
+      "ndcg": 0.75,
+      "recall": 1
+     },
+     "not published": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "models and method": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 0.5,
+      "hit5": 0.5,
+      "hit12": 0.5,
+      "mrr": 0.5,
+      "ndcg": 0.5,
+      "recall": 0.5
+     },
+     "comparisons": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.792,
+      "recall": 0.6
+     },
+     "follow-ups": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "show sources": {
+      "n": 4,
+      "hit1": 0.75,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.833,
+      "ndcg": 0.844,
+      "recall": 1
+     }
+    }
+   },
+   {
+    "vectors": "minilm",
+    "mode": "hybrid",
+    "all": {
+     "n": 34,
+     "hit1": 0.647,
+     "hit3": 0.735,
+     "hit5": 0.853,
+     "hit12": 0.912,
+     "mrr": 0.726,
+     "ndcg": 0.758,
+     "recall": 0.876
+    },
+    "groups": {
+     "game facts": {
+      "n": 4,
+      "hit1": 0.5,
+      "hit3": 0.75,
+      "hit5": 0.75,
+      "hit12": 1,
+      "mrr": 0.646,
+      "ndcg": 0.725,
+      "recall": 1
+     },
+     "game opinions": {
+      "n": 3,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.942,
+      "recall": 0.833
+     },
+     "general opinions": {
+      "n": 3,
+      "hit1": 0.667,
+      "hit3": 0.667,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.733,
+      "ndcg": 0.796,
+      "recall": 1
+     },
+     "paraphrases": {
+      "n": 4,
+      "hit1": 0.25,
+      "hit3": 0.5,
+      "hit5": 0.75,
+      "hit12": 1,
+      "mrr": 0.473,
+      "ndcg": 0.6,
+      "recall": 0.875
+     },
+     "group themes": {
+      "n": 3,
+      "hit1": 0.667,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.833,
+      "ndcg": 0.877,
+      "recall": 1
+     },
+     "places": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 0.5,
+      "hit5": 0.5,
+      "hit12": 0.5,
+      "mrr": 0.5,
+      "ndcg": 0.5,
+      "recall": 0.5
+     },
+     "trends": {
+      "n": 2,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "money": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 0.5,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.625,
+      "ndcg": 0.715,
+      "recall": 1
+     },
+     "catalogue": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 0.5,
+      "hit5": 0.5,
+      "hit12": 0.5,
+      "mrr": 0.5,
+      "ndcg": 0.5,
+      "recall": 0.5
+     },
+     "not published": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "models and method": {
+      "n": 2,
+      "hit1": 0.5,
+      "hit3": 0.5,
+      "hit5": 0.5,
+      "hit12": 0.5,
+      "mrr": 0.5,
+      "ndcg": 0.5,
+      "recall": 0.5
+     },
+     "comparisons": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 0.904,
+      "recall": 0.8
+     },
+     "follow-ups": {
+      "n": 1,
+      "hit1": 1,
+      "hit3": 1,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "recall": 1
+     },
+     "show sources": {
+      "n": 4,
+      "hit1": 0.75,
+      "hit3": 0.75,
+      "hit5": 1,
+      "hit12": 1,
+      "mrr": 0.813,
+      "ndcg": 0.827,
+      "recall": 1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "date": "2026-12-05T16:19:32.882Z",
+  "commit": "589baf9",
+  "index": "2026-11-28",
+  "split": "test",
+  "kind": "classify",
+  "questions": 39,
+  "calls": 39,
+  "all": {
+   "n": 39,
+   "type_ok": 1,
+   "by_gemini": 1
+  },
+  "confusion": {
+   "answer": {
+    "answer": 32
+   },
+   "show_sources": {
+    "show_sources": 4
+   },
+   "out_of_scope|answer": {
+    "answer": 1,
+    "out_of_scope": 1
+   },
+   "out_of_scope": {
+    "out_of_scope": 1
+   }
+  }
+ },
+ {
+  "date": "2026-12-05T16:20:50.306Z",
+  "commit": "589baf9",
+  "index": "2026-11-28",
+  "split": "test",
+  "kind": "agent",
+  "mode": "hybrid",
+  "vectors": "minilm",
+  "model": "gemini-3.1-flash-lite",
+  "questions": 39,
+  "failed": 0,
+  "usage": {
+   "calls": 46,
+   "in": 206922,
+   "out": 5765
+  },
+  "all": {
+   "n": 39,
+   "type_ok": 1,
+   "seconds": 1.903,
+   "calls": 1.179
+  },
+  "answer": {
+   "n": 32,
+   "type_ok": 1,
+   "seconds": 2.187,
+   "calls": 1.375,
+   "answered": 0.813,
+   "verified": 0.719,
+   "facts": 0.643,
+   "cites_gold": 0.767
+  },
+  "sources": {
+   "n": 4,
+   "type_ok": 1,
+   "seconds": 0.403,
+   "calls": 0,
+   "shown": 1,
+   "gold_card": 1,
+   "gold_first": 0.75,
+   "right_file": 1,
+   "rows_read": 1,
+   "numbers_match": 0.5
+  },
+  "refuse": {
+   "n": 3,
+   "type_ok": 1,
+   "seconds": 0.873,
+   "calls": 0.667,
+   "refused": 1
+  },
+  "groups": {
+   "game facts": {
+    "n": 4,
+    "type_ok": 1,
+    "seconds": 2.378,
+    "calls": 1.5,
+    "answered": 0.75,
+    "verified": 0.75,
+    "facts": 0.75,
+    "cites_gold": 0.75
+   },
+   "game opinions": {
+    "n": 3,
+    "type_ok": 1,
+    "seconds": 1.959,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.667,
+    "cites_gold": 1
+   },
+   "general opinions": {
+    "n": 3,
+    "type_ok": 1,
+    "seconds": 2.093,
+    "calls": 1.333,
+    "answered": 0.667,
+    "verified": 0.667,
+    "cites_gold": 0.667
+   },
+   "paraphrases": {
+    "n": 4,
+    "type_ok": 1,
+    "seconds": 3.845,
+    "calls": 2.25,
+    "answered": 0.75,
+    "verified": 0.5,
+    "cites_gold": 0.75
+   },
+   "group themes": {
+    "n": 3,
+    "type_ok": 1,
+    "seconds": 1.468,
+    "calls": 1,
+    "answered": 1,
+    "verified": 1,
+    "cites_gold": 1
+   },
+   "places": {
+    "n": 2,
+    "type_ok": 1,
+    "seconds": 1.79,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.5,
+    "facts": 0.5,
+    "cites_gold": 0.5
+   },
+   "trends": {
+    "n": 2,
+    "type_ok": 1,
+    "seconds": 1.812,
+    "calls": 1,
+    "answered": 1,
+    "verified": 1,
+    "cites_gold": 1
+   },
+   "money": {
+    "n": 2,
+    "type_ok": 1,
+    "seconds": 2.311,
+    "calls": 2,
+    "answered": 1,
+    "verified": 1,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "catalogue": {
+    "n": 2,
+    "type_ok": 1,
+    "seconds": 2.153,
+    "calls": 1.5,
+    "answered": 0.5,
+    "verified": 0.5,
+    "facts": 0.5,
+    "cites_gold": 0.5
+   },
+   "not published": {
+    "n": 1,
+    "type_ok": 1,
+    "seconds": 1.56,
+    "calls": 1,
+    "answered": 0,
+    "verified": 0,
+    "facts": 1,
+    "cites_gold": 0
+   },
+   "models and method": {
+    "n": 2,
+    "type_ok": 1,
+    "seconds": 1.811,
+    "calls": 1,
+    "answered": 1,
+    "verified": 1,
+    "cites_gold": 0.5,
+    "facts": 0
+   },
+   "rankings": {
+    "n": 2,
+    "type_ok": 1,
+    "seconds": 2.294,
+    "calls": 1.5,
+    "answered": 0.5,
+    "verified": 0.5,
+    "facts": 0.5
+   },
+   "comparisons": {
+    "n": 1,
+    "type_ok": 1,
+    "seconds": 1.071,
+    "calls": 1,
+    "answered": 1,
+    "verified": 1,
+    "cites_gold": 1
+   },
+   "follow-ups": {
+    "n": 1,
+    "type_ok": 1,
+    "seconds": 1.554,
+    "calls": 1,
+    "answered": 1,
+    "verified": 1,
+    "cites_gold": 1
+   }
+  }
+ },
+ {
+  "date": "2026-12-05T16:21:17.205Z",
+  "commit": "589baf9",
+  "index": "2026-11-28",
+  "split": "test",
+  "kind": "baseline",
+  "model": "gemini-3.1-flash-lite",
+  "questions": 14,
+  "all": {
+   "n": 14,
+   "facts": 0.286
+  },
+  "groups": {
+   "game facts": {
+    "n": 4,
+    "facts": 0.5
+   },
+   "places": {
+    "n": 2,
+    "facts": 0
+   },
+   "money": {
+    "n": 2,
+    "facts": 0.5
+   },
+   "catalogue": {
+    "n": 2,
+    "facts": 0.5
+   },
+   "not published": {
+    "n": 1,
+    "facts": 0
+   },
+   "models and method": {
+    "n": 1,
+    "facts": 0
+   },
+   "rankings": {
+    "n": 2,
+    "facts": 0
+   }
+  }
+ },
+ {
+  "date": "2026-12-05T17:48:26.082Z",
+  "commit": "589baf9",
+  "index": "2026-11-28",
+  "split": "dev",
+  "kind": "agent",
+  "mode": "bm25",
+  "vectors": null,
+  "model": "gemini-3.1-flash-lite",
+  "questions": 132,
+  "failed": 0,
+  "usage": {
+   "calls": 139,
+   "in": 633131,
+   "out": 18396
+  },
+  "all": {
+   "n": 132,
+   "type_ok": 1,
+   "seconds": 1.567,
+   "calls": 1.053
+  },
+  "answer": {
+   "n": 108,
+   "type_ok": 1,
+   "seconds": 1.759,
+   "calls": 1.259,
+   "answered": 0.917,
+   "verified": 0.694,
+   "facts": 0.887,
+   "cites_gold": 0.873
+  },
+  "sources": {
+   "n": 15,
+   "type_ok": 1,
+   "seconds": 0.871,
+   "calls": 0,
+   "shown": 1,
+   "gold_card": 1,
+   "gold_first": 0.867,
+   "right_file": 1,
+   "rows_read": 1,
+   "numbers_match": 0.7
+  },
+  "refuse": {
+   "n": 9,
+   "type_ok": 1,
+   "seconds": 0.417,
+   "calls": 0.333,
+   "refused": 1
+  },
+  "groups": {
+   "game facts": {
+    "n": 12,
+    "type_ok": 1,
+    "seconds": 1.584,
+    "calls": 1,
+    "answered": 0.917,
+    "verified": 0.917,
+    "facts": 0.917,
+    "cites_gold": 0.917
+   },
+   "game opinions": {
+    "n": 11,
+    "type_ok": 1,
+    "seconds": 1.518,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.182,
+    "cites_gold": 1
+   },
+   "general opinions": {
+    "n": 9,
+    "type_ok": 1,
+    "seconds": 2.314,
+    "calls": 1.444,
+    "answered": 1,
+    "verified": 0.778,
+    "cites_gold": 1
+   },
+   "paraphrases": {
+    "n": 12,
+    "type_ok": 1,
+    "seconds": 3.001,
+    "calls": 2.083,
+    "answered": 0.667,
+    "verified": 0.167,
+    "cites_gold": 0.583
+   },
+   "group themes": {
+    "n": 9,
+    "type_ok": 1,
+    "seconds": 1.481,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.778,
+    "cites_gold": 0.889
+   },
+   "places": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.419,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.875,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "trends": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 1.312,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.833,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "money": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.487,
+    "calls": 1.25,
+    "answered": 1,
+    "verified": 1,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "catalogue": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 1.234,
+    "calls": 1,
+    "answered": 1,
+    "verified": 1,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "not published": {
+    "n": 5,
+    "type_ok": 1,
+    "seconds": 1.359,
+    "calls": 1,
+    "answered": 0.6,
+    "verified": 0.6,
+    "facts": 1,
+    "cites_gold": 0.6
+   },
+   "models and method": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.423,
+    "calls": 1,
+    "answered": 0.875,
+    "verified": 0.625,
+    "facts": 0.5,
+    "cites_gold": 0.75
+   },
+   "rankings": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 1.842,
+    "calls": 1.667,
+    "answered": 1,
+    "verified": 1,
+    "facts": 0.5
+   },
+   "comparisons": {
+    "n": 5,
+    "type_ok": 1,
+    "seconds": 2.417,
+    "calls": 1.8,
+    "answered": 0.8,
+    "verified": 0.8,
+    "facts": 0.5,
+    "cites_gold": 0.6
+   },
+   "follow-ups": {
+    "n": 3,
+    "type_ok": 1,
+    "seconds": 1.427,
+    "calls": 1.333,
+    "answered": 1,
+    "verified": 0.667,
+    "facts": 1,
+    "cites_gold": 1
+   }
+  }
+ },
+ {
+  "date": "2026-12-05T18:11:55.627Z",
+  "commit": "589baf9",
+  "index": "2026-11-28",
+  "split": "dev",
+  "kind": "agent",
+  "mode": "hybrid",
+  "vectors": "minilm",
+  "model": "gemini-3.1-flash-lite",
+  "questions": 132,
+  "failed": 0,
+  "usage": {
+   "calls": 137,
+   "in": 631394,
+   "out": 18874
+  },
+  "all": {
+   "n": 132,
+   "type_ok": 1,
+   "seconds": 1.468,
+   "calls": 1.038
+  },
+  "answer": {
+   "n": 108,
+   "type_ok": 1,
+   "seconds": 1.7,
+   "calls": 1.241,
+   "answered": 0.917,
+   "verified": 0.741,
+   "facts": 0.887,
+   "cites_gold": 0.863
+  },
+  "sources": {
+   "n": 15,
+   "type_ok": 1,
+   "seconds": 0.415,
+   "calls": 0,
+   "shown": 0.933,
+   "gold_card": 0.933,
+   "gold_first": 0.8,
+   "right_file": 0.933,
+   "rows_read": 0.933,
+   "numbers_match": 0.7
+  },
+  "refuse": {
+   "n": 9,
+   "type_ok": 1,
+   "seconds": 0.433,
+   "calls": 0.333,
+   "refused": 1
+  },
+  "groups": {
+   "game facts": {
+    "n": 12,
+    "type_ok": 1,
+    "seconds": 1.487,
+    "calls": 1,
+    "answered": 0.917,
+    "verified": 0.917,
+    "facts": 0.917,
+    "cites_gold": 0.917
+   },
+   "game opinions": {
+    "n": 11,
+    "type_ok": 1,
+    "seconds": 1.605,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.545,
+    "cites_gold": 1
+   },
+   "general opinions": {
+    "n": 9,
+    "type_ok": 1,
+    "seconds": 2.35,
+    "calls": 1.444,
+    "answered": 1,
+    "verified": 0.889,
+    "cites_gold": 1
+   },
+   "paraphrases": {
+    "n": 12,
+    "type_ok": 1,
+    "seconds": 2.814,
+    "calls": 2.083,
+    "answered": 0.833,
+    "verified": 0.5,
+    "cites_gold": 0.667
+   },
+   "group themes": {
+    "n": 9,
+    "type_ok": 1,
+    "seconds": 1.545,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.778,
+    "cites_gold": 0.889
+   },
+   "places": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.283,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.875,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "trends": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 1.154,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.667,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "money": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.482,
+    "calls": 1.125,
+    "answered": 0.875,
+    "verified": 0.875,
+    "facts": 0.875,
+    "cites_gold": 0.875
+   },
+   "catalogue": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 0.902,
+    "calls": 1,
+    "answered": 1,
+    "verified": 1,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "not published": {
+    "n": 5,
+    "type_ok": 1,
+    "seconds": 1.129,
+    "calls": 1,
+    "answered": 0.6,
+    "verified": 0.6,
+    "facts": 0.75,
+    "cites_gold": 0.6
+   },
+   "models and method": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.415,
+    "calls": 1,
+    "answered": 0.875,
+    "verified": 0.625,
+    "facts": 0.5,
+    "cites_gold": 0.75
+   },
+   "rankings": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 2.114,
+    "calls": 1.833,
+    "answered": 1,
+    "verified": 1,
+    "facts": 0.833
+   },
+   "comparisons": {
+    "n": 5,
+    "type_ok": 1,
+    "seconds": 1.991,
+    "calls": 1.4,
+    "answered": 0.6,
+    "verified": 0.4,
+    "facts": 0.5,
+    "cites_gold": 0.4
+   },
+   "follow-ups": {
+    "n": 3,
+    "type_ok": 1,
+    "seconds": 1.752,
+    "calls": 1.333,
+    "answered": 1,
+    "verified": 0.667,
+    "facts": 1,
+    "cites_gold": 1
+   }
+  }
+ },
+ {
+  "date": "2026-12-05T18:14:57.692Z",
+  "commit": "589baf9",
+  "index": "2026-11-28",
+  "split": "dev",
+  "kind": "agent",
+  "mode": "bm25",
+  "secondTry": null,
+  "secondTries": 0,
+  "switched": 0,
+  "vectors": null,
+  "model": "gemini-3.1-flash-lite",
+  "questions": 132,
+  "failed": 0,
+  "usage": {
+   "calls": 134,
+   "in": 607784,
+   "out": 18182
+  },
+  "all": {
+   "n": 132,
+   "type_ok": 1,
+   "seconds": 1.359,
+   "calls": 1.015
+  },
+  "answer": {
+   "n": 108,
+   "type_ok": 1,
+   "seconds": 1.598,
+   "calls": 1.213,
+   "answered": 0.944,
+   "verified": 0.75,
+   "facts": 0.868,
+   "cites_gold": 0.873
+  },
+  "sources": {
+   "n": 15,
+   "type_ok": 1,
+   "seconds": 0.245,
+   "calls": 0,
+   "shown": 1,
+   "gold_card": 1,
+   "gold_first": 0.867,
+   "right_file": 1,
+   "rows_read": 1,
+   "numbers_match": 0.7
+  },
+  "refuse": {
+   "n": 9,
+   "type_ok": 1,
+   "seconds": 0.347,
+   "calls": 0.333,
+   "refused": 1
+  },
+  "groups": {
+   "game facts": {
+    "n": 12,
+    "type_ok": 1,
+    "seconds": 1.489,
+    "calls": 1,
+    "answered": 0.917,
+    "verified": 0.917,
+    "facts": 0.833,
+    "cites_gold": 0.833
+   },
+   "game opinions": {
+    "n": 11,
+    "type_ok": 1,
+    "seconds": 1.525,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.364,
+    "cites_gold": 1
+   },
+   "general opinions": {
+    "n": 9,
+    "type_ok": 1,
+    "seconds": 1.789,
+    "calls": 1.222,
+    "answered": 1,
+    "verified": 0.667,
+    "cites_gold": 1
+   },
+   "paraphrases": {
+    "n": 12,
+    "type_ok": 1,
+    "seconds": 2.482,
+    "calls": 1.917,
+    "answered": 0.833,
+    "verified": 0.667,
+    "cites_gold": 0.583
+   },
+   "group themes": {
+    "n": 9,
+    "type_ok": 1,
+    "seconds": 1.425,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.667,
+    "cites_gold": 0.889
+   },
+   "places": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.203,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.875,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "trends": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 1.251,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.667,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "money": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.505,
+    "calls": 1.25,
+    "answered": 1,
+    "verified": 1,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "catalogue": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 0.962,
+    "calls": 1,
+    "answered": 1,
+    "verified": 1,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "not published": {
+    "n": 5,
+    "type_ok": 1,
+    "seconds": 1.218,
+    "calls": 1,
+    "answered": 0.6,
+    "verified": 0.6,
+    "facts": 0.75,
+    "cites_gold": 0.6
+   },
+   "models and method": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.514,
+    "calls": 1,
+    "answered": 1,
+    "verified": 0.875,
+    "facts": 0.5,
+    "cites_gold": 0.875
+   },
+   "rankings": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 1.821,
+    "calls": 1.667,
+    "answered": 1,
+    "verified": 1,
+    "facts": 0.667
+   },
+   "comparisons": {
+    "n": 5,
+    "type_ok": 1,
+    "seconds": 2.126,
+    "calls": 1.6,
+    "answered": 0.8,
+    "verified": 0.6,
+    "facts": 0.5,
+    "cites_gold": 0.6
+   },
+   "follow-ups": {
+    "n": 3,
+    "type_ok": 1,
+    "seconds": 1.512,
+    "calls": 1.333,
+    "answered": 1,
+    "verified": 0.667,
+    "facts": 1,
+    "cites_gold": 1
+   }
+  }
+ },
+ {
+  "date": "2026-12-05T18:23:26.537Z",
+  "commit": "589baf9",
+  "index": "2026-11-28",
+  "split": "dev",
+  "kind": "agent",
+  "mode": "hybrid",
+  "secondTry": true,
+  "secondTries": 30,
+  "switched": 10,
+  "vectors": "minilm",
+  "model": "gemini-3.1-flash-lite",
+  "questions": 132,
+  "failed": 0,
+  "usage": {
+   "calls": 178,
+   "in": 820999,
+   "out": 25133
+  },
+  "all": {
+   "n": 132,
+   "type_ok": 1,
+   "seconds": 3.72,
+   "calls": 1.348
+  },
+  "answer": {
+   "n": 108,
+   "type_ok": 1,
+   "seconds": 4.443,
+   "calls": 1.593,
+   "answered": 0.954,
+   "verified": 0.833,
+   "facts": 0.906,
+   "cites_gold": 0.892
+  },
+  "sources": {
+   "n": 15,
+   "type_ok": 1,
+   "seconds": 0.385,
+   "calls": 0,
+   "shown": 0.933,
+   "gold_card": 0.933,
+   "gold_first": 0.8,
+   "right_file": 0.933,
+   "rows_read": 0.933,
+   "numbers_match": 0.7
+  },
+  "refuse": {
+   "n": 9,
+   "type_ok": 1,
+   "seconds": 0.608,
+   "calls": 0.667,
+   "refused": 1
+  },
+  "groups": {
+   "game facts": {
+    "n": 12,
+    "type_ok": 1,
+    "seconds": 1.618,
+    "calls": 1.083,
+    "answered": 0.917,
+    "verified": 0.917,
+    "facts": 0.917,
+    "cites_gold": 0.917
+   },
+   "game opinions": {
+    "n": 11,
+    "type_ok": 1,
+    "seconds": 2.321,
+    "calls": 1.455,
+    "answered": 1,
+    "verified": 0.636,
+    "cites_gold": 1
+   },
+   "general opinions": {
+    "n": 9,
+    "type_ok": 1,
+    "seconds": 2.712,
+    "calls": 1.556,
+    "answered": 1,
+    "verified": 0.889,
+    "cites_gold": 1
+   },
+   "paraphrases": {
+    "n": 12,
+    "type_ok": 1,
+    "seconds": 4.42,
+    "calls": 3.083,
+    "answered": 0.917,
+    "verified": 0.833,
+    "cites_gold": 0.667
+   },
+   "group themes": {
+    "n": 9,
+    "type_ok": 1,
+    "seconds": 18.527,
+    "calls": 1.222,
+    "answered": 1,
+    "verified": 0.778,
+    "cites_gold": 0.889
+   },
+   "places": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 1.589,
+    "calls": 1.125,
+    "answered": 1,
+    "verified": 0.875,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "trends": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 2.013,
+    "calls": 1.333,
+    "answered": 1,
+    "verified": 0.667,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "money": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 6.466,
+    "calls": 1.5,
+    "answered": 1,
+    "verified": 1,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "catalogue": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 1.085,
+    "calls": 1,
+    "answered": 1,
+    "verified": 1,
+    "facts": 1,
+    "cites_gold": 1
+   },
+   "not published": {
+    "n": 5,
+    "type_ok": 1,
+    "seconds": 1.753,
+    "calls": 1.4,
+    "answered": 0.6,
+    "verified": 0.6,
+    "facts": 0.75,
+    "cites_gold": 0.6
+   },
+   "models and method": {
+    "n": 8,
+    "type_ok": 1,
+    "seconds": 2.076,
+    "calls": 1.375,
+    "answered": 1,
+    "verified": 1,
+    "facts": 0.5,
+    "cites_gold": 0.875
+   },
+   "rankings": {
+    "n": 6,
+    "type_ok": 1,
+    "seconds": 1.501,
+    "calls": 1.833,
+    "answered": 1,
+    "verified": 1,
+    "facts": 0.833
+   },
+   "comparisons": {
+    "n": 5,
+    "type_ok": 1,
+    "seconds": 13.638,
+    "calls": 2.6,
+    "answered": 0.8,
+    "verified": 0.6,
+    "facts": 0.5,
+    "cites_gold": 0.6
+   },
+   "follow-ups": {
+    "n": 3,
+    "type_ok": 1,
+    "seconds": 1.699,
+    "calls": 1.333,
+    "answered": 1,
+    "verified": 0.667,
+    "facts": 1,
+    "cites_gold": 1
+   }
+  }
+ }
+]

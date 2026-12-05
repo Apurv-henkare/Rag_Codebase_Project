@@ -1,0 +1,5 @@
+# The Python half of Ask the data (business/ask). Install into business/.venv:
+#   .venv/Scripts/python -m pip install -r ask/requirements.txt
+pydantic>=2.7
+google-genai>=1.0
+pandas>=2.0

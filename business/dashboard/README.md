@@ -94,6 +94,64 @@ for each question; the browser only sends the question and gets the checked answ
 npm run agent:test              # the agent loop (with a scripted model), the table and the Gemini client
 ```
 
+### Question types, hybrid search and sources
+
+On the GameStudio server each question now goes through `agent/ask.js`:
+
+1. **Classify** (`../ask/plan.py`, Python): Gemini fills a Pydantic `QuestionPlan` through structured output, and Pydantic
+   validates it. `question_type` is **answer**, **show_sources** or **out_of_scope**; `about_previous_answer` says
+   whether "where does that come from?" points back at the last answer. With no key or a bad reply, word rules decide.
+2. **answer**: the Gemini agent above, with hybrid search, checked by `verify.js` as before. If the answer is not
+   Verified, it is written again from BM25's passages, and the one the checker rates higher is kept (a tie keeps the
+   hybrid one). The two searches order passages differently and Gemini fails on different questions with each; the
+   checker's label needs no answer key, so this works on new questions. It costs a second run on about 30% of
+   questions. `--one-try` in the evals turns it off.
+3. **show_sources**: hybrid search for what to show (the plan's `search_for`), or the previous answer's cited cards. For
+   the top 3 cards, `../ask/sources.py` reads the file each card names (`ref`) and returns the exact rows, as the file
+   writes them, plus a check: how many of the card's numbers are in those rows. No AI writes any of it. The page shows
+   the file, how the rows were picked, the rows and the check.
+4. **out_of_scope**: refused without calling the agent, unless the search says the data does cover the question (then
+   the agent decides).
+
+**Hybrid search** (`search.js`, `dense.js`): every card is embedded once with `all-MiniLM-L6-v2` (local, no API;
+`npm run embed` writes `vectors/minilm.bin`, 4.5 MB of int8). The question is embedded with the same model. The BM25F
+ranking and a dense ranking are merged with Reciprocal Rank Fusion (k = 60, top 50 of each). The dense list is scored
+like the BM25F one (similarity mixed with the entity match, then the intent priors), it re-scores BM25's best cards so
+both lists rank the same pool, and it counts 0.3 next to BM25's 1. A follow-up whose subject comes from the previous
+question ("and who made it?") uses BM25 alone. The browser page and any index without matching vectors use BM25 alone,
+as before. Run `npm run embed` again after `npm run rag`.
+
+```
+npm run embed                   # embed every card (about 10 minutes on a laptop CPU; the model downloads on first use)
+npm run embed -- multilingual   # the same with paraphrase-multilingual-MiniLM-L12-v2 (slower), for comparison
+npm run eval -- --hybrid        # the 124-question set with hybrid search, compared with BM25
+```
+
+### Golden evals (`src/rag/eval/golden*.mjs`)
+
+`golden.mjs` holds 171 questions written from the data (card titles and texts, and `table.js` rankings), never from
+what the system returns: game facts, game and general opinions, paraphrases (no shared words with the card), group
+themes, places, trends, money, catalogue, not published, models and method, rankings, comparisons, follow-ups,
+show_sources and out of scope. Each has its accepted question types, its gold cards (graded 2 or 1), the facts the
+answer must state (copied from the gold cards; a test checks they are there) and, for show_sources, the files the rows
+must come from. In every group every 4th question is **test**: 132 dev, 39 test. The test half is run once, at the end.
+
+```
+npm run eval:golden -- --search       # retrieval, no API: BM25 vs dense vs RRF variants vs hybrid
+npm run eval:golden -- --classify     # the Pydantic classifier: right type, follow-ups that point back
+npm run eval:golden -- --agent        # end to end: types, answers, facts, verified, gold cited, source rows, refusals
+npm run eval:golden -- --baseline     # plain Gemini with no data, scored on the same facts
+#   options: --split dev|test|all  --group <name>  --mode bm25|hybrid|…  --vectors minilm|multilingual  --max N  --one-try  --save  -v
+node --test src/rag/eval/golden.test.mjs src/rag/eval/golden_score.test.mjs
+```
+
+- **Retrieval**: Hit@1, Hit@3, Hit@5, Hit@12, MRR, nDCG@12 and Recall@12, overall and by group.
+- **Classification**: share of questions given an accepted type, and the wanted -> given table.
+- **Answers**: answered, fully verified, all required facts stated, cites a gold card; seconds and Gemini calls.
+- **show_sources**: rows shown, a gold card shown (and first), the right file, rows read, card numbers found in its rows.
+- **Out of scope**: refused.
+- Results and what changed between runs: `src/rag/eval/golden_log.md`; saved runs: `golden_history.json`.
+
 First full run (2026-12-04, `gemini-3.1-flash-lite`, all 124 questions), against search-only: answered 76.0% -> 95.2%,
 answered from an answering card 65.4% -> 90.4%, Verified 65.4% -> 69.2%, out-of-scope refused 90% -> 100%. About 1.5
 model calls, 6,600 tokens in and 1.3 s per question.
