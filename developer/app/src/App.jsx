@@ -12,6 +12,18 @@ const EXAMPLES = [
 ];
 const STATUS_EVERY = 60_000;    // the index check, at most once a minute (as in app.py)
 
+// An empty tab that says the game is being built. null if the browser blocks it anyway;
+// then the "Open the game" link under the answer is the way in.
+function openWaitingTab() {
+  const tab = window.open("", "_blank");
+  if (!tab) return null;
+  tab.opener = null;             // the game page can't reach back into this page
+  tab.document.title = "Building the game…";
+  tab.document.body.style.cssText = "margin:0;display:grid;place-items:center;height:100vh;background:#111;color:#ddd;font:18px system-ui,sans-serif";
+  tab.document.body.textContent = "Building the game with the new code…";
+  return tab;
+}
+
 export default function App() {
   const [messages, setMessages] = useState([]);
   const [latencies, setLatencies] = useState([]);
@@ -58,18 +70,23 @@ export default function App() {
   }
 
   async function run(message) {
+    // Open the tab now, during the click. Browsers block a tab opened later (the build takes
+    // ~15 s), so the game is loaded into this tab once it is built.
+    const tab = openWaitingTab();
     // Forget the result of an older click, as app.py did.
     update(message.id, () => ({ running: true, run: undefined, fixed: undefined, fixed_run: undefined, runProblem: undefined }));
     const reply = await runInGame(message.id);
     setApiCalls((n) => n + (reply.calls ?? 0));
     if (reply.ok) {
       update(message.id, () => ({ running: false, run: reply.run, fixed: reply.fixed, fixed_run: reply.fixed_run }));
-      // browser mode: the game was built for a browser tab. If the browser blocks the new tab,
-      // the "Open the game" link under the answer still works.
-      if (reply.run?.play_url) window.open(reply.run.play_url, "_blank", "noopener");
     } else {
       update(message.id, () => ({ running: false, runProblem: problemText(reply) }));
     }
+    // browser mode: show the built game in the tab. No game (failed build, or "window" mode,
+    // where LÖVE opens its own window): close the tab. The "Open the game" link still works too.
+    const url = reply.ok ? reply.run?.play_url : null;
+    if (tab && url) tab.location.href = url;
+    else tab?.close();
   }
 
   const busy = pending !== null || messages.some((m) => m.running);
