@@ -23,11 +23,15 @@ TEAMS = {
         "title": "Developer space",
         "who": "developers",
         "soon": "Code, builds and technical notes for {project} will live here, for the developers only.",
+        "missing": ("The code assistant isn’t built yet. In <code>developer/app</code>, run "
+                    "<code>npm install</code> once, then <code>npm run build</code>, and reload this page."),
     },
     "product": {
         "title": "Product space",
         "who": "product team",
         "soon": "Player reviews, numbers and plans for {project} will live here, for the product team only.",
+        "missing": ("The product dashboard isn’t built yet. In <code>business/dashboard</code>, run "
+                    "<code>npm install</code> once, then <code>npm run build</code>, and reload this page."),
     },
 }
 
@@ -113,14 +117,12 @@ def _who(label):
     </div>"""
 
 
-def workspace(project, role, dashboard_missing=False):
+def workspace(project, role, missing=False):
+    """A team space without its app: missing=True says how to build the app."""
     team = TEAMS[role]
     name = escape(project)
     bar = _who(f'{name} · {team["title"].split()[0]}')
-    soon = escape(team["soon"].format(project=project))
-    if dashboard_missing:
-        soon = ("The product dashboard isn’t built yet. In <code>business/dashboard</code>, run "
-                "<code>npm install</code> once, then <code>npm run build</code>, and reload this page.")
+    soon = team["missing"] if missing else escape(team["soon"].format(project=project))
     return _shell(f'{team["title"]} · {project}', f"""  <main class="ws ws-{role}">
     <p class="gate-step">{name}</p>
     <h1>{team["title"]}</h1>
@@ -138,6 +140,14 @@ def product_dashboard(project):
     return _shell(f"Product space · {project}", f"""  <main class="dash">
     <iframe class="dash-frame" src="/workspace/dashboard/" title="{name} product dashboard"></iframe>
   </main>""", _who(f"{name} · Product space"), page_class="gate-page dash-page", bar_class="bar dash-bar")
+
+
+def developer_app(project):
+    """The developers' space: the Inflate code assistant, under the same slim GameStudio bar."""
+    name = escape(project)
+    return _shell(f"Developer space · {project}", f"""  <main class="dash">
+    <iframe class="dash-frame" src="/workspace/developer/" title="{name} code assistant"></iframe>
+  </main>""", _who(f"{name} · Developer space"), page_class="gate-page dash-page", bar_class="bar dash-bar")
 
 
 def not_found():
