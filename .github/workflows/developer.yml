@@ -1,0 +1,115 @@
+# Developer side: Inflate (the LÖVE game) + its code RAG + the chat page (see ARCHITECTURE.md, section 5).
+# Tier 1: fast checks with no API key and no cost. Tier 2: the search index still builds from the sources (no API key).
+# The Gemini evals (eval_search.py, eval_answers.py) are not run here: they call Gemini and stay manual.
+name: Developer
+
+on:
+  push:
+    paths:
+      - "developer/**"
+      - ".github/workflows/developer.yml"
+  pull_request:
+    paths:
+      - "developer/**"
+      - ".github/workflows/developer.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: developer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: "Security: no secrets committed"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  tier1:
+    name: "Tier 1: tests and build"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: developer/app/package-lock.json
+
+      # tier 1 only needs these two: the worker tests use stand-ins for the RAG, and the parse check uses luaparser
+      - name: Install the small Python packages tier 1 needs
+        run: python -m pip install python-dotenv==1.2.4 luaparser==4.2.0
+
+      - name: "Worker tests (RAG, sandbox and cache are stand-ins)"
+        working-directory: developer
+        run: python -m unittest discover -s tests -v
+
+      # check_lua_parse prints "failed: N" but always exits 0, so the count is checked here
+      - name: "Every Lua file of Inflate parses"
+        working-directory: developer
+        run: |
+          python -m checks.check_lua_parse | tee parse.txt
+          grep -q "| failed: 0 |" parse.txt
+
+      - name: "Package the game as a .love file"
+        working-directory: developer/game_project
+        run: |
+          test -f main.lua
+          zip -9 -r ../../Inflate.love . -x "*.git*"
+          unzip -l ../../Inflate.love | grep -q " main.lua$"
+
+      - name: Install the chat page's packages
+        working-directory: developer/app
+        run: npm ci
+
+      - name: "Chat page tests"
+        working-directory: developer/app
+        run: npm test
+
+      - name: "Build the chat page"
+        working-directory: developer/app
+        run: npm run build
+
+  tier2:
+    name: "Tier 2: the search index builds from the sources"
+    needs: tier1
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: developer/requirements.txt
+
+      - name: Cache the local embedding model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ runner.os }}-${{ hashFiles('developer/requirements.txt') }}
+
+      # CPU-only torch: the default PyPI wheel brings CUDA libraries the runner cannot use
+      - name: Install the RAG's Python packages
+        env:
+          PIP_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+        run: python -m pip install -r developer/requirements.txt
+
+      # chunks the Lua code and the LÖVE PDFs, builds the symbol table, FAISS and BM25 (no Gemini call)
+      - name: "Rebuild the index from the game code and docs"
+        working-directory: developer
+        run: python rebuild.py
