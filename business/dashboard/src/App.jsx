@@ -20,6 +20,7 @@ import {
   TipRows,
 } from "./charts.jsx";
 import { compact, full, pct, usd } from "./format.js";
+import { inflateData } from "./inflateData.js";
 import {
   IconArrowRight,
   IconCompare,
@@ -38,6 +39,7 @@ const SECTIONS = [
   ["time", "Over time"],
   ["design", "Design choices"],
   ["ask", "Ask the data"],
+  ["inflate", "Inflate Data"],
   ["method", "How this was made"],
 ];
 // the assistant and its 6 MB search index load only when the section is first opened
@@ -174,6 +176,7 @@ export default function App() {
           {active === "money" && <Money onOpenGame={(gameId) => navigate({ section: "games", gameId })} />}
           {active === "time" && <OverTime />}
           {active === "design" && <Design />}
+          {active === "inflate" && <InflateData />}
           {active === "ask" && (
             <Section id="ask" title="Ask the data" lead="Type a question and get an answer built only from this project's data. Every answer shows its sources and whether the data backs it.">
               <Suspense fallback={<p className="muted">Loading the search index…</p>}>
@@ -344,6 +347,50 @@ function Pager({ id }) {
       {prev ? <a className="pg prev" href={`#${prev[0]}`}><span className="pg-k">Back</span>{prev[1]}</a> : <span />}
       {next && <a className="pg next" href={`#${next[0]}`}><span className="pg-k">Next</span>{next[1]}</a>}
     </nav>
+  );
+}
+
+function InflateData() {
+  const d = inflateData;
+  const k = d.last24h;
+  const dauTotal = d.dau.reduce((sum, r) => sum + r.value, 0);
+  return (
+    <Section
+      id="inflate"
+      title={`${k.newUsers} new players found Inflate in one day.`}
+      lead={`Our own game's players, from ${d.source}. A snapshot taken on ${d.snapshot}, not live data.`}
+    >
+      <div className="kpis three">
+        <div className="kpi"><span className="kpi-label">New users, last 24 hours</span><span className="kpi-value">{full(k.newUsers)}</span></div>
+        <div className="kpi"><span className="kpi-label">Active users, last 24 hours</span><span className="kpi-value">{full(k.activeUsers)}</span></div>
+        <div className="kpi"><span className="kpi-label">Returning users, last 24 hours</span><span className="kpi-value">{full(k.returningUsers)}</span></div>
+      </div>
+
+      <div className="grid2">
+        <Figure
+          title="Daily active users, 29 Nov – 5 Dec"
+          note={`${d.dauUnique} different players in the week (the days add up to ${dauTotal}, because some came back).`}
+          table={{ columns: [{ key: "label", label: "Day" }, { key: "value", label: "Active users", num: true }], rows: d.dau }}
+        >
+          <Columns rows={d.dau} />
+        </Figure>
+        <Figure
+          title="Level attempts per day, 29 Nov – 5 Dec"
+          note={`${d.attemptsTotal} attempts in total. Daily numbers are read off a chart, so they are approximate.`}
+          table={{ columns: [{ key: "label", label: "Day" }, { key: "value", label: "Attempts (approx.)", num: true }], rows: d.attempts }}
+        >
+          <Columns rows={d.attempts} color="var(--s2)" />
+        </Figure>
+      </div>
+
+      <Figure
+        title="Level completes, by level"
+        note={`${d.completesTotal} completes in total. Levels 02 and 03 are shown together, as in the GameAnalytics screenshot.`}
+        table={{ columns: [{ key: "label", label: "Level" }, { key: "value", label: "Completes", num: true }], rows: d.completes }}
+      >
+        <Columns rows={d.completes} color="var(--s3)" />
+      </Figure>
+    </Section>
   );
 }
 
