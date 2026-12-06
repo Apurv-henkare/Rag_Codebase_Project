@@ -80,8 +80,8 @@ LOVEJS_CMD    = shutil.which("love.js.cmd") or shutil.which("love.js")   # love.
 LOVEJS_MEMORY = 31457280                     # 30 MB for the game, the same as the released web version
 BUILD_TIME_LIMIT = 120                       # seconds a love.js build may take
 KEEP_PLAY_BUILDS = 10                        # older play/ folders are deleted
-PLAY_HOST     = "127.0.0.1"                  # the small game file server listens only on this computer
-PLAY_PORT     = 8600                         # (in Docker: "0.0.0.0", and publish the port as 127.0.0.1:8600)
+PLAY_HOST     = os.getenv("PLAY_HOST", "127.0.0.1")   # the small game file server listens only on this computer
+PLAY_PORT     = 8600                         # (in Docker: PLAY_HOST=0.0.0.0, and the port is published as 127.0.0.1:8600)
 
 # ---- Fixed replies ----
 NOT_FOUND    = "I couldn't find that."

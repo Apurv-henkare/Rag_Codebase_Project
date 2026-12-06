@@ -1,0 +1,19 @@
+# GameStudio in Docker:  docker compose up --build   then open http://localhost:8000   (see DOCKER.md)
+services:
+  gamestudio:
+    build: .
+    image: gamestudio
+    ports:
+      - "127.0.0.1:8000:8000"   # the site, reachable from this computer only
+      - "127.0.0.1:8600:8600"   # Run in game's game tab
+    env_file:
+      - path: .env              # GEMINI_API_KEY, read when the container starts (never built into the image)
+        required: false
+    volumes:
+      - ./gamestudio/server/data:/app/gamestudio/server/data   # the same projects and passwords as without Docker
+      - developer-cache:/app/developer/cache                   # Gemini answer caches, kept across restarts
+      - business-cache:/app/business/ask/.cache
+
+volumes:
+  developer-cache:
+  business-cache:

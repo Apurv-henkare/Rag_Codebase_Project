@@ -1,0 +1,40 @@
+# What the Docker image leaves out. The image is built from the repo's own files; everything below is
+# either secret, rebuilt inside the image, specific to one computer, or not used by the running site.
+
+# Secrets: the Gemini key is passed in when the container starts (docker-compose.yml), never built in
+.env
+**/.env
+
+# Rebuilt inside the image
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+business/dashboard/dist
+business/dashboard/dist-page
+developer/app/dist
+developer/data/chunks
+developer/data/index
+
+# Per computer: caches, Run in game builds, project passwords (mounted from this folder instead)
+cache
+developer/cache
+developer/play
+business/ask/.cache
+gamestudio/server/data
+
+# Not used by the running site (large)
+business/data/raw
+business/models/sentiment
+gamestudio/market
+
+# Git, editors and tools
+.git
+.github
+.claude
+.superpowers
+.vscode
+.idea
+AIP_rag_reference
+Thumbs.db
+desktop.ini
