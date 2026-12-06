@@ -114,9 +114,14 @@ test("the separate thinking and bottom tiles sections are gone", () => {
   assert.doesNotMatch(html, /class="(thinking|paths)"/);
 });
 
-test("the neon waves picture sits behind the whole page", () => {
-  assert.match(html, /<div class="backdrop" aria-hidden="true"><img src="assets\/neon-waves\.webp" alt="" width="1672" height="941"[^>]*><\/div>/);
-  assert.ok(fs.existsSync(path.join(__dirname, "..", "assets", "neon-waves.webp")), "image file is in gamestudio/assets");
+test("the retro hills scene sits behind the whole page", () => {
+  assert.match(html, /<div class="backdrop" aria-hidden="true" data-scene="hills"><\/div>/);
+  assert.match(html, /<body class="retro">/);
+  assert.match(html, /<link rel="stylesheet" href="assets\/retro\.css">/);
+  assert.match(html, /<script defer src="assets\/retro\.js"><\/script>/);
+  for (const f of ["retro.css", "retro.js"]) {
+    assert.ok(fs.existsSync(path.join(__dirname, "..", "assets", f)), `${f} is in gamestudio/assets`);
+  }
 });
 
 test("projects.html, opened without the server, explains how to start it and asks for no password", () => {

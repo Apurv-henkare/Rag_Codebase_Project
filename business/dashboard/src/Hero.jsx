@@ -11,7 +11,7 @@ const PRESETS = {
 
 const LANDINGS = [0.21, 0.51, 0.76];
 
-export function Hero({ findings, onSelectFinding, theme, children }) {
+export function Hero({ findings, onSelectFinding, children }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const [preset, setPreset] = useState("earth");
@@ -95,13 +95,12 @@ export function Hero({ findings, onSelectFinding, theme, children }) {
         ink2: cs.getPropertyValue("--ink-2").trim() || "#566270",
         love: cs.getPropertyValue("--love").trim() || "#257de0",
         mag: cs.getPropertyValue("--mag").trim() || "#00b894",
-        isHud: theme === "hud",
       };
     };
 
     let colors = readColors();
     const frame = (now) => {
-      const dt = Math.min(0.032, (now - last) / 1000);
+      const dt = Math.max(0, Math.min(0.032, (now - last) / 1000)); // never negative: a frame can be stamped before the loop started
       last = now;
       if (statTick % 20 === 0) colors = readColors();
 
@@ -156,16 +155,6 @@ export function Hero({ findings, onSelectFinding, theme, children }) {
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, s.w, s.h);
 
-      // Subtle Aurora glow in HUD/Dark or faint ambient glow
-      if (colors.isHud) {
-        const g = ctx.createRadialGradient(s.x, s.y, 4, s.x, s.y, 140);
-        g.addColorStop(0, "rgba(0, 184, 148, 0.16)");
-        g.addColorStop(0.5, "rgba(37, 125, 224, 0.08)");
-        g.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, s.w, s.h);
-      }
-
       // Ground line + finding ticks
       ctx.strokeStyle = colors.axis;
       ctx.lineWidth = 1.5;
@@ -197,7 +186,7 @@ export function Hero({ findings, onSelectFinding, theme, children }) {
       s.trail.forEach((pt, i) => {
         pt.alpha *= 0.94;
         const t = i / s.trail.length;
-        ctx.fillStyle = colors.isHud ? `rgba(0, 212, 170, ${pt.alpha * 0.45})` : `rgba(224, 48, 43, ${pt.alpha * 0.28})`;
+        ctx.fillStyle = `rgba(224, 48, 43, ${pt.alpha * 0.28})`;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, Math.max(1.5, s.r * 0.42 * t), 0, Math.PI * 2);
         ctx.fill();
@@ -208,7 +197,7 @@ export function Hero({ findings, onSelectFinding, theme, children }) {
       s.ripples.forEach((rp) => {
         rp.r += 48 * dt;
         rp.alpha -= 1.4 * dt;
-        ctx.strokeStyle = colors.isHud ? `rgba(0, 212, 170, ${Math.max(0, rp.alpha)})` : `rgba(224, 48, 43, ${Math.max(0, rp.alpha)})`;
+        ctx.strokeStyle = `rgba(224, 48, 43, ${Math.max(0, rp.alpha)})`;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.3, 0, 0, Math.PI * 2);
@@ -242,14 +231,6 @@ export function Hero({ findings, onSelectFinding, theme, children }) {
       ctx.translate(s.x, s.y);
       ctx.scale(sx, sy);
 
-      if (colors.isHud) {
-        ctx.strokeStyle = "rgba(0, 212, 170, 0.55)";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, s.r + 5, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
       const grad = ctx.createRadialGradient(-s.r * 0.35, -s.r * 0.38, 1, 0, 0, s.r);
       grad.addColorStop(0, "#ff8b85");
       grad.addColorStop(0.35, colors.ball);
@@ -280,7 +261,7 @@ export function Hero({ findings, onSelectFinding, theme, children }) {
 
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [preset, still, theme]);
+  }, [preset, still]);
 
   function getPos(e) {
     const rect = canvasRef.current.getBoundingClientRect();
@@ -329,7 +310,7 @@ export function Hero({ findings, onSelectFinding, theme, children }) {
   return (
     <section className="hero" id="top">
       <div className="wrap">
-        {children}
+        <div className="hero-intro">{children}</div>
 
         <div className="hero-stage-card">
           <div className="hero-stage-bar">

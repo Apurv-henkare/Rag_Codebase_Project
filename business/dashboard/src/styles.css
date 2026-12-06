@@ -1,66 +1,29 @@
-/* Tokens & themes: Light (editorial), Dark (Horizon SaaS), and HUD (JARVIS Aurora/Orbital glassmorphism).
+/* Tokens: one look over Inflate's sky (InflateSky.jsx draws the background). Cards are soft sky tints, not
+   bright white, so they sit gently on the picture; text colours are darkened enough to stay easy to read.
    Chart semantics remain colour-blind safe: praise = blue (--love), complaints = orange (--hate), neutral = slate, plain = aqua (--mag). */
 :root {
   color-scheme: light;
-  --page: #edf1f5;
-  --surface: #ffffff;
-  --surface-2: #f7f9fc;
+  --page: #d4e8f6;
+  --surface: #e6f3fc;      /* pale sky: cards, sidebar, buttons */
+  --surface-2: #d8ebf8;    /* a step deeper: rows inside cards */
+  --note: #e3f6f4;         /* pale cyan: headings and notes that sit on the sky */
   --ink: #18222d;
-  --ink-2: #566270;
-  --grid: #e3e8ed;
-  --axis: #c3cad2;
-  --border: rgba(24, 34, 45, 0.11);
-  --wash: rgba(24, 34, 45, 0.05);
+  --ink-2: #4e5b69;
+  --grid: #c9dff0;
+  --axis: #a3bfd4;
+  --border: rgba(30, 90, 140, 0.16);
+  --wash: rgba(30, 110, 170, 0.08);
   --shadow: 0 8px 28px rgba(17, 25, 36, 0.06);
   --love: #257de0;
   --hate: #f47230;
-  --neu: #d3d9df;
+  --neu: #c2d0db;
   --mag: #00b894;
+  --link: #1b5fae;         /* blue for text (links, scores); --love stays the chart colour */
   --ball: #e0302b;
   --focus: #257de0;
   --glow: transparent;
   --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: "Unbounded", var(--font);
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #11161d;
-  --surface: #19202a;
-  --surface-2: #202936;
-  --ink: #e8edf2;
-  --ink-2: #9aa5b1;
-  --grid: #29323d;
-  --axis: #46505c;
-  --border: rgba(255, 255, 255, 0.1);
-  --wash: rgba(255, 255, 255, 0.06);
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  --love: #3b93f4;
-  --hate: #ef6e2d;
-  --neu: #3a434d;
-  --mag: #00b894;
-  --focus: #6aabf1;
-  --glow: rgba(59, 147, 244, 0.08);
-}
-
-:root[data-theme="hud"] {
-  color-scheme: dark;
-  --page: #060a11;
-  --surface: rgba(13, 21, 34, 0.78);
-  --surface-2: rgba(19, 31, 49, 0.85);
-  --ink: #e9f3ff;
-  --ink-2: #88a2bd;
-  --grid: rgba(56, 189, 248, 0.13);
-  --axis: rgba(56, 189, 248, 0.34);
-  --border: rgba(56, 189, 248, 0.22);
-  --wash: rgba(56, 189, 248, 0.09);
-  --shadow: 0 0 0 1px rgba(56, 189, 248, 0.12), 0 16px 40px rgba(0, 0, 0, 0.55);
-  --love: #38bdf8;
-  --hate: #fb713b;
-  --neu: #2a3b4e;
-  --mag: #00d4aa;
-  --focus: #38bdf8;
-  --glow: rgba(0, 212, 170, 0.14);
 }
 
 * { box-sizing: border-box; }
@@ -74,16 +37,7 @@ body {
   transition: background-color 220ms ease, color 220ms ease;
 }
 
-:root[data-theme="hud"] body {
-  background-image:
-    radial-gradient(circle at 18% 12%, rgba(0, 212, 170, 0.11), transparent 42%),
-    radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.11), transparent 44%),
-    linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
-}
-
-a { color: var(--love); text-underline-offset: 3px; }
+a { color: var(--link); text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: -9999px; }
@@ -95,7 +49,19 @@ h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; }
 h3, h4 { margin: 0; }
 
 /* ---- layout & sidebar ---- */
-.app { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
+.app { position: relative; z-index: 0; display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
+
+/* ---- the background: Inflate's sky level, drawn by InflateSky.jsx ---- */
+.inflate-sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #41a6f6; }
+.sky-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-repeat: repeat-x;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
 .shell { min-width: 0; display: flex; flex-direction: column; }
 
 .side {
@@ -202,33 +168,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   color: var(--ink-2);
 }
 
-.theme-switch {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  gap: 2px;
-}
-.theme-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 0;
-  background: transparent;
-  color: var(--ink-2);
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-.theme-btn:hover { color: var(--ink); }
-.theme-btn[aria-pressed="true"] { background: var(--ink); color: var(--page); }
-:root[data-theme="hud"] .theme-btn[aria-pressed="true"] { background: var(--mag); color: #041310; }
-
 /* ---- Smart Search Modal (Phenomenon style) ---- */
 .ss-backdrop {
   position: fixed;
@@ -289,7 +228,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ss-main { display: flex; flex-direction: column; min-width: 0; }
 .ss-main strong { font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ss-main span { font-size: 0.8rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ss-badge { font-size: 0.8rem; font-weight: 600; color: var(--love); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ss-badge { font-size: 0.8rem; font-weight: 600; color: var(--link); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ss-foot { display: flex; gap: 16px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--ink-2); }
 
 /* ---- step links ---- */
@@ -306,6 +245,30 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* ---- hero & interactive canvas ---- */
 .hero { padding: clamp(28px, 5vw, 56px) 0 24px; }
+/* text that would otherwise sit straight on the sky gets a pale cyan card */
+.hero-intro,
+.sec-intro,
+.foot {
+  background: color-mix(in srgb, var(--note) 94%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
+}
+.hero-intro { padding: clamp(18px, 2.6vw, 30px) clamp(18px, 2.8vw, 34px); }
+.sec-intro { padding: 18px clamp(18px, 2.6vw, 28px) 20px; margin-bottom: 22px; }
+.sec-intro .sec-lead { margin-bottom: 0; }
+/* the few lines between charts: a small pale label each */
+.sec .wrap > .sub,
+.sec .wrap > .sub-lead,
+.sec .wrap > .fine,
+.sec .wrap > p.muted {
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--note) 94%, transparent);
+}
 .hero-eyebrow-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .pill-tag {
   display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700;
@@ -379,7 +342,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .bento-kpi:hover { transform: translateY(-2px); border-color: var(--love); }
 .bk-label { font-size: 0.82rem; color: var(--ink-2); font-weight: 600; }
 .bk-val { font-family: var(--display); font-size: clamp(1.45rem, 2.3vw, 1.95rem); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.bk-sub { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--love); margin-top: 2px; }
+.bk-sub { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--link); margin-top: 2px; }
 
 .overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .panel-head-inline { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 12px; }
@@ -393,7 +356,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 }
 .spot-card:hover { border-color: var(--love); transform: translateY(-1px); }
 .spot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.spot-score { font-size: 0.85rem; font-weight: 700; color: var(--love); font-variant-numeric: tabular-nums; }
+.spot-score { font-size: 0.85rem; font-weight: 700; color: var(--link); font-variant-numeric: tabular-nums; }
 .spot-meta { font-size: 0.8rem; color: var(--ink-2); margin: 2px 0 8px; }
 .genre-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .genre-tile {
@@ -440,11 +403,10 @@ h1:focus, h2:focus { outline: none; }
 .chip.sm { font-size: 0.8rem; padding: 5px 11px; }
 .chip:hover { background: var(--wash); border-color: var(--ink-2); }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); font-weight: 600; }
-:root[data-theme="hud"] .chip[aria-pressed="true"] { background: var(--love); border-color: var(--love); color: #05111a; }
 
 .link-btn, .inline-link {
   display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 0.875rem;
-  background: none; border: 0; padding: 4px 6px; color: var(--love); cursor: pointer;
+  background: none; border: 0; padding: 4px 6px; color: var(--link); cursor: pointer;
   text-decoration: underline; text-underline-offset: 3px; border-radius: 4px; white-space: nowrap;
 }
 .inline-link { padding: 0 2px; font-size: inherit; white-space: normal; }
@@ -570,7 +532,7 @@ th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 0.8125r
 td { padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .th-btn { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-.th-btn.is-sorted { color: var(--love); }
+.th-btn.is-sorted { color: var(--link); }
 tr.is-clickable { cursor: pointer; }
 tr.is-clickable:hover td { background: var(--wash); }
 tr.is-selected td { background: color-mix(in srgb, var(--love) 12%, transparent); }
@@ -693,7 +655,7 @@ tr.is-selected td { background: color-mix(in srgb, var(--love) 12%, transparent)
 .method h3 { font-size: 1.0625rem; margin-bottom: 8px; }
 .method p, .method li { font-size: 0.9375rem; color: var(--ink-2); }
 .method ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
-.foot { max-width: 1220px; margin: 56px auto 0; padding: 24px clamp(16px, 3.6vw, 38px) 40px; border-top: 1px solid var(--border); font-size: 0.875rem; color: var(--ink-2); }
+.foot { width: calc(min(1220px, 100%) - 2 * clamp(16px, 3.6vw, 38px)); margin: 56px auto 28px; padding: 18px 22px; font-size: 0.875rem; color: var(--ink-2); }
 
 /* ---- narrow screens ---- */
 @media (max-width: 1020px) {
@@ -721,7 +683,6 @@ tr.is-selected td { background: color-mix(in srgb, var(--love) 12%, transparent)
   .hb-row { grid-template-columns: 7rem minmax(0, 1fr); }
   .search input { width: 100%; }
   .genre-pills { grid-template-columns: minmax(0, 1fr); }
-  .theme-btn span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -737,10 +698,8 @@ tr.is-selected td { background: color-mix(in srgb, var(--love) 12%, transparent)
 /* ==== Chart interaction layer ====
    Hovered mark: a 2px chart-coloured gap + ring, siblings fade back to ~30%.
    Marks grow/draw in on mount (each section open), staggered by --i. Series colours --s1..--s4
-   are fixed per theme and were checked with the dataviz palette validator. */
-:root { --s1: #257de0; --s2: #00b894; --s3: #f47230; --s4: #8b5cf6; --chart-bg: #ffffff; --ease-out: cubic-bezier(0.22, 1, 0.36, 1); }
-:root[data-theme="dark"] { --s1: #3b93f4; --s2: #00b894; --s3: #ef6e2d; --s4: #9271f3; --chart-bg: #19202a; }
-:root[data-theme="hud"] { --s1: #3b93f4; --s2: #00b894; --s3: #f26a2e; --s4: #9271f3; --chart-bg: #0d1522; }
+   are fixed and were checked with the dataviz palette validator. */
+:root { --s1: #257de0; --s2: #00b894; --s3: #f47230; --s4: #8b5cf6; --chart-bg: #e6f3fc; --ease-out: cubic-bezier(0.22, 1, 0.36, 1); }
 .hb-bar, .rb-bar, .seg, .dot, .stem { --stagger: calc(min(var(--i, 0), 18) * 24ms); }
 
 @keyframes grow-x { from { transform: scaleX(0); } }

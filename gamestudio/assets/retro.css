@@ -1,0 +1,194 @@
+/* Retro look for the front page and the Investors page (body class "retro"): pixel font for headings,
+   square "dialog box" panels with hard shadows, chunky buttons, and the pixel-art backdrop drawn by retro.js.
+   Loaded after the page's own styles. Projects and the sign-in pages keep the original look. */
+
+.retro {
+  --pixel: "Press Start 2P", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --box: rgba(14, 16, 46, 0.94);
+  --box-edge: #e9e5d4;
+  --box-dark: #05060f;
+  --hard: 6px 6px 0 rgba(5, 6, 15, 0.8);
+  --dash: 2px dashed rgba(233, 229, 212, 0.35);
+}
+
+/* ---------- the backdrop: a banded sky in CSS (also shown without JavaScript), layers from retro.js ---------- */
+.retro .backdrop { overflow: hidden; }
+.backdrop[data-scene="hills"] {
+  background: linear-gradient(180deg, #1d4bb0 0 14%, #285fc6 14% 26%, #3574d4 26% 38%, #4a8be2 38% 50%, #67a6ec 50% 62%, #8cc2f4 62% 100%);
+}
+.backdrop[data-scene="jungle"] {
+  background: linear-gradient(180deg, #140b2e 0 16%, #22113f 16% 30%, #3a1752 30% 42%, #5e1f5e 42% 52%, #8f2f5a 52% 60%, #c4483f 60% 67%, #e8743a 67% 100%);
+}
+.retro-layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+/* a faint old-TV scanline over the picture only (the backdrop sits behind all text) */
+.retro .backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 4px);
+  pointer-events: none;
+}
+/* the jungle is dimmed a little, so the Investors text stays easy to read */
+.retro.inv-page .backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(8, 5, 22, 0.32);
+}
+
+/* ---------- type ---------- */
+.retro h1,
+.retro h2,
+.retro h3 {
+  font-family: var(--pixel);
+  font-weight: 400;
+  font-variation-settings: normal;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-shadow: 3px 3px 0 var(--box-dark);
+}
+.retro h1 { font-size: clamp(24px, 3vw, 40px); }
+.retro .brand { font-family: var(--pixel); font-weight: 400; font-size: 24px; letter-spacing: 0; text-shadow: 3px 3px 0 var(--box-dark); }
+.retro .mark rect { rx: 0; ry: 0; }
+.retro .mark { filter: drop-shadow(3px 3px 0 var(--box-dark)); }
+.retro :focus-visible { border-radius: 0; }
+
+/* the RPG-style dialog box used for text panels */
+.retro .intro,
+.retro .panel,
+.retro .inv-panel,
+.retro .inv-summary,
+.retro .inv-notes {
+  border-radius: 0;
+  border: 4px solid var(--box-edge);
+  outline: 3px solid var(--box-dark);
+  background: var(--box);
+  box-shadow: 10px 10px 0 rgba(5, 6, 15, 0.55);
+  backdrop-filter: none;
+}
+
+/* ---------- front page ---------- */
+.retro .intro { width: min(640px, 100%); padding: 32px 36px 36px; }
+.retro .lead { font-size: 17px; line-height: 27px; color: #d6d9e4; }
+.retro .facts { margin-top: 32px; }
+.retro .fact { border-top: var(--dash); }
+.retro .fact dt { font: 400 11px/1.6 var(--pixel); color: var(--amber); }
+
+.retro .panel { padding: 28px 32px 32px; }
+.retro .panel h2 { font-size: clamp(20px, 2.3vw, 32px); }
+.retro .panel h3 { font-size: clamp(18px, 2vw, 28px); }
+.retro .panel-text { font-size: 18px; line-height: 29px; color: #d6d9e4; }
+
+.retro .tile {
+  border-radius: 0;
+  border-width: 3px;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.22), 0 6px 0 var(--tile-base), 6px 12px 0 rgba(5, 6, 15, 0.55);
+}
+.retro .tile:active,
+.retro .tile.is-pressed { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.22), 0 2px 0 var(--tile-base), 3px 6px 0 rgba(5, 6, 15, 0.55); }
+.retro .tile::after { border-radius: 0; }
+.retro .tile:focus-visible { border-radius: 0; }
+.retro .tile-name { font: 400 14px/1.5 var(--pixel); }
+.retro kbd { border-radius: 0; font-family: var(--pixel); font-size: 11px; }
+
+.retro .cover { border-radius: 0; border: 3px solid var(--box-dark); box-shadow: var(--hard); }
+.retro .face { border-radius: 0; outline: 3px solid var(--box-dark); }
+
+/* ---------- Investors page ---------- */
+.retro .inv-back {
+  padding: 10px 14px;
+  border: 3px solid var(--box-edge);
+  outline: 3px solid var(--box-dark);
+  background: var(--box);
+  box-shadow: 4px 4px 0 rgba(5, 6, 15, 0.7);
+  font: 400 11px/1.6 var(--pixel);
+  color: var(--box-edge);
+}
+.retro .inv-back:hover { color: var(--amber); border-color: var(--amber); }
+
+.retro .inv-step { font: 400 12px/1.6 var(--pixel); color: var(--amber); text-shadow: 2px 2px 0 var(--box-dark); }
+.retro .inv-head h1 { font-size: clamp(24px, 3.4vw, 44px); line-height: 1.4; }
+.retro .inv-lead { color: #e4e6ee; text-shadow: 2px 2px 0 var(--box-dark); }
+
+/* the two sliders: a dark slot with a striped amber fill and square handles */
+.retro .range-name { font: 400 12px/1.6 var(--pixel); }
+.retro .range-value { font: 400 13px/1.6 var(--pixel); color: var(--amber); }
+.retro .range-ends { font: 400 10px/1.6 var(--pixel); }
+.retro .range-track::before {
+  inset: 13px 0 auto;
+  height: 10px;
+  border-radius: 0;
+  background: var(--box-dark);
+  box-shadow: inset 0 0 0 2px rgba(233, 229, 212, 0.35);
+}
+.retro .range-fill {
+  top: 13px;
+  height: 10px;
+  border-radius: 0;
+  background: repeating-linear-gradient(90deg, var(--amber) 0 8px, #d18f1c 8px 12px);
+}
+.retro .range-track input::-webkit-slider-thumb { border-radius: 0; background: var(--box-edge); border: 3px solid var(--box-dark); box-shadow: 3px 3px 0 var(--box-dark); }
+.retro .range-track input::-moz-range-thumb { border-radius: 0; width: 16px; height: 16px; background: var(--box-edge); border: 3px solid var(--box-dark); box-shadow: 3px 3px 0 var(--box-dark); }
+.retro .range-track input:focus-visible::-webkit-slider-thumb { background: var(--amber); }
+.retro .range-track input:focus-visible::-moz-range-thumb { background: var(--amber); }
+
+/* summary of the games in range */
+.retro .stat-k,
+.retro .game-stats dt { font: 400 10px/1.6 var(--pixel); letter-spacing: 0; }
+.retro .stat-v { font: 400 22px/1.5 var(--pixel); letter-spacing: 0; color: var(--amber); }
+.retro .stat-wide { border-top: var(--dash); }
+.retro .genre-chip { border-radius: 0; border: 2px solid rgba(233, 229, 212, 0.5); background: var(--box-dark); }
+.retro .genre-chip b { font: 400 11px var(--pixel); }
+
+.retro .inv-sort label { font: 400 11px/1.6 var(--pixel); color: #e4e6ee; text-shadow: 2px 2px 0 var(--box-dark); }
+.retro .inv-sort select {
+  height: 40px;
+  border-radius: 0;
+  border: 3px solid var(--box-edge);
+  background: var(--box);
+  box-shadow: 4px 4px 0 rgba(5, 6, 15, 0.7);
+  font: 400 11px var(--pixel);
+}
+.retro .inv-status { border-radius: 0; border: 3px dashed var(--amber); background: var(--box); }
+
+/* one card per game */
+.retro .game {
+  border-radius: 0;
+  border: 3px solid rgba(233, 229, 212, 0.6);
+  background: var(--box);
+  box-shadow: var(--hard);
+  backdrop-filter: none;
+}
+.retro .game-img { border-radius: 0; outline: 3px solid var(--box-dark); }
+.retro .game-title h3 { font-size: clamp(14px, 1.6vw, 18px); }
+.retro .tag { border-radius: 0; border-width: 2px; }
+.retro .game-stats,
+.retro .game-more { border-top: var(--dash); }
+.retro .game-stats dd[class^="v-"] { font: 400 15px/1.6 var(--pixel); letter-spacing: 0; }
+.retro .meter { height: 8px; border-radius: 0; background: var(--box-dark); box-shadow: inset 0 0 0 2px rgba(233, 229, 212, 0.25); }
+.retro .meter span { border-radius: 0; }
+.retro .game-more summary { font: 400 11px/1.8 var(--pixel); }
+.retro .said h4 { font: 400 11px/1.6 var(--pixel); }
+.retro .said li { border-radius: 0; background: var(--box-dark); }
+.retro .said li.none { background: none; }
+
+.retro .inv-notes h2 { font-size: clamp(14px, 1.6vw, 18px); }
+
+@media (max-width: 860px) {
+  .retro .brand { font-size: 17px; }
+  .retro .intro { padding: 22px 20px 24px; }
+  .retro .panel { padding: 20px; }
+  .retro .lead, .retro .panel-text { font-size: 16px; line-height: 25px; }
+  .retro .inv-back { padding: 8px 10px; font-size: 9px; }
+  .retro .range-top { flex-wrap: wrap; gap: 6px 16px; }
+  .retro .range-name { white-space: nowrap; }
+  .retro .stat-v { font-size: 18px; }
+}

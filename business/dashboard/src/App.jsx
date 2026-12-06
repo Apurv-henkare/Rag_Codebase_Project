@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import data from "./data.json";
 import { Hero } from "./Hero.jsx";
+import { InflateSky } from "./InflateSky.jsx";
 import { Bouncer, BouncePlay } from "./Bouncer.jsx";
 import {
   Chips,
@@ -22,12 +23,9 @@ import { compact, full, pct, usd } from "./format.js";
 import {
   IconArrowRight,
   IconCompare,
-  IconMoon,
-  IconOrbital,
   IconReset,
   IconSearch,
   IconSliders,
-  IconSun,
 } from "./components/Icons.jsx";
 import { SmartSearch } from "./components/SmartSearch.jsx";
 
@@ -70,25 +68,9 @@ const sharePos = (r) => r.pos / (r.pos + r.neg + r.neu || 1);
 const IDS = SECTIONS.map(([id]) => id);
 const fromHash = () => (IDS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "top");
 
-const THEMES = [
-  { id: "light", label: "Light", Icon: IconSun },
-  { id: "dark", label: "Dark", Icon: IconMoon },
-  { id: "hud", label: "JARVIS HUD", Icon: IconOrbital },
-];
-
-function getInitialTheme() {
-  try {
-    const saved = localStorage.getItem("ball-dash-theme");
-    if (saved === "light" || saved === "dark" || saved === "hud") return saved;
-  } catch { /* ignore */ }
-  if (typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
-  return "light";
-}
-
 export default function App() {
   const [active, setActive] = useState(fromHash);
   const [visited, setVisited] = useState(() => new Set([fromHash()]));
-  const [theme, setTheme] = useState(getInitialTheme);
   const [searchOpen, setSearchOpen] = useState(false);
   const [play, setPlay] = useState(0);
 
@@ -101,11 +83,6 @@ export default function App() {
 
   const main = useRef(null);
   const shown = useRef(active);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem("ball-dash-theme", theme); } catch { /* ignore */ }
-  }, [theme]);
 
   useEffect(() => {
     const onHash = () => setActive(fromHash());
@@ -151,6 +128,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <InflateSky />
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.querySelector("h1, h2")?.focus(); }}>
         Skip to the section
       </a>
@@ -169,26 +147,12 @@ export default function App() {
               <span>Smart search…</span>
               <kbd>Ctrl K</kbd>
             </button>
-            <div className="theme-switch" role="group" aria-label="Appearance mode">
-              {THEMES.map(({ id, label, Icon }) => (
-                <button
-                  key={id}
-                  className="theme-btn"
-                  aria-pressed={theme === id}
-                  onClick={() => setTheme(id)}
-                  title={`Switch to ${label} mode`}
-                >
-                  <Icon size={14} />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
           </div>
         </header>
 
         <BouncePlay.Provider value={play}>
         <main ref={main} id="main">
-          {active === "top" && <Overview theme={theme} onNavigate={navigate} />}
+          {active === "top" && <Overview onNavigate={navigate} />}
           {active === "topics" && (
             <Topics
               cat={topicCategory}
@@ -237,7 +201,7 @@ export default function App() {
   );
 }
 
-function Overview({ theme, onNavigate }) {
+function Overview({ onNavigate }) {
   const top = (name) => data.themes.find((t) => t.theme === name);
   const fun = top("Fun to play"), ads = top("Too many ads"), levels = top("Wants more levels");
   const spotlightGames = ["Bounce Classic", "Geometry Dash", "Going Balls"]
@@ -247,7 +211,6 @@ function Overview({ theme, onNavigate }) {
   return (
     <>
       <Hero
-        theme={theme}
         onSelectFinding={(topic) => onNavigate({ section: "topics", topic })}
         findings={[
           { topic: "Fun to play", title: "Fun is the top praise", text: `${compact(fun.mentions)} reviews call the game fun; ${pct(sharePos(fun))} positive.` },
@@ -388,12 +351,14 @@ function Section({ id, title, lead, children }) {
   return (
     <section id={id} className="sec" aria-labelledby={`${id}-h`}>
       <div className="wrap">
-        <div className="sec-head">
-          <p className="eyebrow">{String(IDS.indexOf(id)).padStart(2, "0")} · {SECTIONS[IDS.indexOf(id)][1]}</p>
-          <Bouncer scene={id} />
+        <div className="sec-intro">
+          <div className="sec-head">
+            <p className="eyebrow">{String(IDS.indexOf(id)).padStart(2, "0")} · {SECTIONS[IDS.indexOf(id)][1]}</p>
+            <Bouncer scene={id} />
+          </div>
+          <h2 id={`${id}-h`} tabIndex={-1}>{title}</h2>
+          {lead && <p className="sec-lead">{lead}</p>}
         </div>
-        <h2 id={`${id}-h`} tabIndex={-1}>{title}</h2>
-        {lead && <p className="sec-lead">{lead}</p>}
         {children}
         <Pager id={id} />
       </div>
