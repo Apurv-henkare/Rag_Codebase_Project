@@ -66,12 +66,16 @@ class StoreTests(unittest.TestCase):
             ("Project 1", "p3-shared-pw", "p3-developer", "p3-product"),  # name taken
             ("project 1", "p3-shared-pw", "p3-developer", "p3-product"),  # name taken, other case
             ("   ", "p3-shared-pw", "p3-developer", "p3-product"),  # no name
-            ("Project 3", "p1-shared-pw", "p3-developer", "p3-product"),  # used by Project 1
-            ("Project 3", "p3-shared-pw", "p2-developer", "p3-product"),  # used by Project 2
-            ("Project 3", "p3-shared-pw", "same-password", "same-password"),  # dev = product
-            ("Project 3", "p3-shared-pw", "p3-shared-pw", "p3-product"),  # dev = shared
-            ("Project 3", "short", "p3-developer", "p3-product"),  # under 8 characters
+            ("Project 3", "", "p3-developer", "p3-product"),  # empty password
         ]
+        if gate.STRICT_PASSWORDS:  # off for the demo
+            bad += [
+                ("Project 3", "p1-shared-pw", "p3-developer", "p3-product"),  # used by Project 1
+                ("Project 3", "p3-shared-pw", "p2-developer", "p3-product"),  # used by Project 2
+                ("Project 3", "p3-shared-pw", "same-password", "same-password"),  # dev = product
+                ("Project 3", "p3-shared-pw", "p3-shared-pw", "p3-product"),  # dev = shared
+                ("Project 3", "short", "p3-developer", "p3-product"),  # under 8 characters
+            ]
         for args in bad:
             with self.assertRaises(ValueError, msg=str(args)):
                 self.store.add(*args)

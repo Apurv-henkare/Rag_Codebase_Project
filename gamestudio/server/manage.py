@@ -59,7 +59,8 @@ def main(argv=None):
             names = store.names()
             print("\n".join(names) if names else "No projects yet.")
         elif args.command == "add":
-            print(f"Setting the passwords for {args.name}. Each needs at least {gate.MIN_LENGTH} characters.")
+            least = gate.MIN_LENGTH if gate.STRICT_PASSWORDS else 1
+            print(f"Setting the passwords for {args.name}. Each needs at least {least} character(s).")
             shared = ask("Project password (shared by both teams)")
             developer = ask("Developer team password")
             product = ask("Product team password")

@@ -28,6 +28,8 @@ import rag_worker
 
 ITERATIONS = 240_000
 MIN_LENGTH = 8
+# DEMO ONLY: False lets a password be one character and repeat another one. Set back to True after the demo.
+STRICT_PASSWORDS = False
 ROLES = ("developer", "product")
 COOKIE = "gs_session"
 SESSION_HOURS = 12
@@ -152,14 +154,17 @@ class Store:
             if name.casefold() in (n.casefold() for n in self.names()):
                 raise ValueError(f"There is already a project called {name}.")
             new = [shared, developer, product]
-            if any(len(pw) < MIN_LENGTH for pw in new):
-                raise ValueError(f"Each password needs at least {MIN_LENGTH} characters.")
-            if len(set(new)) < 3:
-                raise ValueError("The three passwords must all be different.")
-            for project in self.projects:
-                for stored in [project["password"], *project["roles"].values()]:
-                    if any(check_password(pw, stored) for pw in new):
-                        raise ValueError("One of these passwords is already in use. Every password must be different.")
+            if not all(new):
+                raise ValueError("Each password needs at least one character.")
+            if STRICT_PASSWORDS:
+                if any(len(pw) < MIN_LENGTH for pw in new):
+                    raise ValueError(f"Each password needs at least {MIN_LENGTH} characters.")
+                if len(set(new)) < 3:
+                    raise ValueError("The three passwords must all be different.")
+                for project in self.projects:
+                    for stored in [project["password"], *project["roles"].values()]:
+                        if any(check_password(pw, stored) for pw in new):
+                            raise ValueError("One of these passwords is already in use. Every password must be different.")
             project = {
                 "id": self._new_id(name),
                 "name": name,
